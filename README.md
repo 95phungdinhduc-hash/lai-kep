@@ -29,6 +29,10 @@ python3 -m http.server 8765 --directory site
 
 Rồi mở http://localhost:8765.
 
+## Dùng khi không có mạng
+
+Trang có service worker (`site/sw.js`): mỗi lần mở khi có mạng, trang và số liệu mới nhất được lưu lại; khi mất mạng, ứng dụng trên màn hình chính vẫn mở được bằng bản đã lưu. Nếu số liệu cũ hơn khoảng 3,5 ngày, trang hiện cảnh báo ở đầu.
+
 ## Dữ liệu cá nhân
 
 Kế hoạch, số tài sản và nhật ký đầu tư chỉ lưu trong trình duyệt của từng máy, không được gửi lên kho này. Để chuyển sang máy khác, dùng mục **Chuyển kế hoạch sang máy khác** trong trang Kế hoạch.

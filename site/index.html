@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lãi Kép</title>
 <meta name="description" content="Theo dõi cổ phiếu, ETF, trái phiếu, vàng; mô phỏng đầu tư định kỳ và lập kế hoạch tự do tài chính.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lãi Kép">
+<meta property="og:description" content="Mỗi tháng gieo một ít, để tiền tự sinh ra tiền. Số liệu thị trường, mô phỏng đầu tư định kỳ và kế hoạch tự do tài chính.">
+<meta property="og:url" content="https://95phungdinhduc-hash.github.io/lai-kep/">
+<meta property="og:image" content="https://95phungdinhduc-hash.github.io/lai-kep/icons/icon-512.png">
+<meta property="og:locale" content="vi_VN">
 <meta name="theme-color" content="#110C09">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -155,10 +161,10 @@ p{margin:0}
 .board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
 .legend-vn{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
 .legend-vn span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:currentColor;vertical-align:0}
-.board-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;scrollbar-width:none}
-.board-row::-webkit-scrollbar{display:none}
-.tick{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-right:1px solid var(--line-soft);background:none;border-top:0;border-bottom:0;border-left:0;text-align:left;min-width:0}
-.tick:hover{background:var(--lacquer-2)}
+/* desktop: cells wrap into rows (no hidden horizontal scroll); phone: one swipeable strip */
+.board-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+.tick{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:0;background:#0B0806;text-align:left;min-width:0;box-shadow:inset -1px 0 0 var(--line-soft),inset 0 -1px 0 var(--line-soft)}
+button.tick:hover{background:var(--lacquer-2)}
 .tick .s{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:500}
 .tick .p{font-family:var(--f-mono);font-size:15.5px;font-weight:600}
 .tick .c{font-family:var(--f-mono);font-size:12.5px}
@@ -321,7 +327,12 @@ input[type=range]{width:100%;accent-color:var(--gold);height:26px}
 .statgrid b{font-family:var(--f-mono);font-size:15px;font-weight:600}
 
 .foot{border-top:1px solid var(--line-soft);padding-top:22px;display:grid;gap:10px}
-.err-box{padding:22px;border-radius:16px;border:1px solid var(--down);color:var(--egg-2)}
+.banner{display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-radius:14px;border:1px solid;font-size:14px;line-height:1.5}
+.banner b{font-weight:600}
+.banner span{color:var(--egg-2)}
+.banner.warn{border-color:rgba(228,194,75,.45);background:rgba(228,194,75,.07);color:var(--ref)}
+.banner.err{border-color:rgba(234,90,78,.5);background:rgba(234,90,78,.07);color:var(--down)}
+.dot.stale{background:var(--ref);box-shadow:0 0 0 4px rgba(228,194,75,.15)}
 textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:break-all;min-height:76px}
 
 /* ---------- responsive ---------- */
@@ -351,6 +362,8 @@ textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:brea
   body{font-size:14.5px}
   .wrap,.view{gap:22px}
   .grid2{grid-template-columns:minmax(0,1fr)}
+  .board-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(128px,38%);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .board-row::-webkit-scrollbar{display:none}
   .panel{padding:18px;border-radius:16px}
   .hero{border-radius:22px;padding:22px 18px}
   .models{grid-template-columns:minmax(0,1fr)}
@@ -415,6 +428,8 @@ textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:brea
 
   <main class="main" id="main">
     <div class="wrap">
+      <div class="banner" id="banner" role="status" hidden></div>
+      <noscript><div class="banner err"><b>Trang cần JavaScript.</b><span>Hãy bật JavaScript trong trình duyệt để xem số liệu và dùng các công cụ.</span></div></noscript>
 
       <!-- ===================== TỔNG QUAN ===================== -->
       <section class="view" data-view="tong-quan" aria-labelledby="h-home">
@@ -773,6 +788,22 @@ function modelYield(w) {
 }
 function prepare() {
   const d = S.data;
+  // keep only well-formed rows: a bad print from the data source must not break a chart or reach the HTML
+  const okVal = v => typeof v === "number" && isFinite(v) && v > 0;
+  const okM = r => Array.isArray(r) && /^\d{4}-\d{2}$/.test(r[0]) && okVal(r[1]);
+  const okD = r => Array.isArray(r) && /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && okVal(r[1]);
+  d.assets = (Array.isArray(d.assets) ? d.assets : []).filter(a => a && typeof a.symbol === "string" && okVal(a.price));
+  for (const a of d.assets) {
+    a.monthly = (a.monthly || []).filter(okM);
+    a.daily = (a.daily || []).filter(okD);
+    a.filled = (a.filled || []).filter(m => /^\d{4}-\d{2}$/.test(m));
+  }
+  d.macro = d.macro && typeof d.macro === "object" ? d.macro : {};
+  for (const [k, m] of Object.entries(d.macro)) { if (!m || !okVal(m.value)) delete d.macro[k]; else m.monthly = (m.monthly || []).filter(okM); }
+  d.notes = (Array.isArray(d.notes) ? d.notes : []).filter(n => typeof n === "string");
+  d.errors = Array.isArray(d.errors) ? d.errors : [];
+  if (!d.thermometer || !Array.isArray(d.thermometer.parts) || !isFinite(d.thermometer.score)) d.thermometer = {score: 50, parts: []};
+  if (isNaN(new Date(d.generatedAt))) d.generatedAt = new Date(0).toISOString();
   S.bySym = Object.fromEntries(d.assets.map(a => [a.symbol, a]));
   S.fx = new Map((d.macro.usdvnd?.monthly || []).map(([m, v]) => [m, v]));
   S.vndCache = {};
@@ -1078,9 +1109,17 @@ function renderOverview() {
   // hero story
   const stories = [];
   const e1 = vndSeries("E1VFVN30.VN");
-  if (e1.size) { const st = [...e1.keys()].find(m => m >= "2015-01") || [...e1.keys()][0]; const r = dca(e1, {amount: 5e6, start: st}); stories.push({what: `<b>5 triệu/tháng</b> vào ETF VN30 từ ${mLabel(st)}`, val: vndShort(r.val), sub: `Đã góp ${vndShort(r.inv)} · lãi ${pctf((r.val / r.inv - 1) * 100, 0)} · ${pctf(r.irr)}/năm`}); }
+  const gainText = r => `${r.val >= r.inv ? "lãi" : "lỗ"} ${pctu(Math.abs(r.val / r.inv - 1) * 100, 0)}`;
+  if (e1.size > 13) {
+    const st = [...e1.keys()].find(m => m >= "2015-01") || [...e1.keys()][0], r = dca(e1, {amount: 5e6, start: st});
+    const est = (S.bySym["E1VFVN30.VN"]?.filled || []).filter(m => m >= st).length;
+    stories.push({what: `<b>5 triệu/tháng</b> vào ETF VN30 từ ${esc(mLabel(st))}`, val: vndShort(r.val), sub: `Đã góp ${vndShort(r.inv)} · ${gainText(r)} · ${pctf(r.irr)}/năm${est ? ` · ${est} tháng giá ước tính` : ""}`});
+  }
   const voo = vndSeries("VOO");
-  if (voo.size) { const st = [...voo.keys()].find(m => m >= "2015-01"); const r = dca(voo, {amount: 5e6, start: st}); stories.push({what: `<b>5 triệu/tháng</b> vào S&amp;P 500 (VOO) từ ${mLabel(st)}`, val: vndShort(r.val), sub: `Đã góp ${vndShort(r.inv)} · lãi ${pctf((r.val / r.inv - 1) * 100, 0)} · ${pctf(r.irr)}/năm, tính bằng VND`}); }
+  if (voo.size > 13) {
+    const st = [...voo.keys()].find(m => m >= "2015-01") || [...voo.keys()][0], r = dca(voo, {amount: 5e6, start: st});
+    stories.push({what: `<b>5 triệu/tháng</b> vào S&amp;P 500 (VOO) từ ${esc(mLabel(st))}`, val: vndShort(r.val), sub: `Đã góp ${vndShort(r.inv)} · ${gainText(r)} · ${pctf(r.irr)}/năm, tính bằng VND`});
+  }
   $("#heroStory").innerHTML = stories.map(s => `<div class="story-row"><span class="what">${s.what}</span><span class="val">${esc(s.val)}</span><span class="sub">${esc(s.sub)}</span></div>`).join("");
   // board
   const cells = BOARD.map(sym => S.bySym[sym]).filter(Boolean).map(a => `<button type="button" class="tick" data-sym="${esc(a.symbol)}"><span class="s">${esc(a.label)}</span><span class="p ${chgClass(a.chg1d, a)}">${priceFmt(a)}</span><span class="c ${chgClass(a.chg1d, a)}">${pctf(a.chg1d, 2)}</span></button>`);
@@ -1178,6 +1217,7 @@ function renderFx() {
    ============================================================ */
 function openAsset(sym) {
   const a = S.bySym[sym]; if (!a) return;
+  if ($("#sheet").hidden) S.sheet.opener = document.activeElement; // focus returns here on close
   S.sheet.sym = sym; S.sheet.range = "1y";
   $("#shEyebrow").textContent = `${a.label} · ${a.exchange || ""} · ${GROUPS[a.group]}`;
   $("#shTitle").textContent = a.name;
@@ -1225,14 +1265,19 @@ function drawSheetChart() {
     xFmt: l => daily ? "T" + Number(l.slice(5, 7)) : l.slice(0, 4), yFmt: v => a.currency === "VND" && a.kind !== "index" ? vndAxis(v).replace(" tr", "tr") : fmt(v, v >= 100 ? 0 : 1),
     tipTitle: l => daily ? l.split("-").reverse().join("/") : mLabel(l), tip: i => [[daily ? "Giá" : "Giá điều chỉnh", priceFmt(a, vals[i]), color], ["So với đầu kỳ", pctf((vals[i] / vals[0] - 1) * 100), null]], aria: "Biểu đồ giá " + a.label});
 }
-function closeSheet() { $("#sheet").hidden = true; document.documentElement.style.overflow = ""; }
+function closeSheet() {
+  $("#sheet").hidden = true; document.documentElement.style.overflow = "";
+  const o = S.sheet.opener; S.sheet.opener = null;
+  if (o && document.contains(o) && typeof o.focus === "function") o.focus({preventScroll: true});
+}
 
 /* ============================================================
    render: models
    ============================================================ */
 function renderModels() {
   $("#modelsFull").innerHTML = MODELS.map(m => modelCard(m, false)).join("");
-  const start = S.modelStart; const any = S.models[MODELS[0].id].series; const labels = [...any.keys()];
+  const start = S.modelStart; const any = S.models[MODELS[0].id]?.series || new Map(); const labels = [...any.keys()];
+  if (labels.length < 2) { $("#modelsChart").innerHTML = `<p class="fine">Chưa đủ dữ liệu để so sánh các danh mục.</p>`; return; }
   $("#modelsEyebrow").textContent = `Kiểm chứng bằng dữ liệu ${mLabel(start)} – ${mLabel(labels[labels.length - 1])}`;
   $("#modelsRange").textContent = `Từ ${mLabel(start)}, tính bằng VND, cổ tức tái đầu tư`;
   const vni = vndSeries("E1VFVN30.VN");
@@ -1327,8 +1372,10 @@ function renderPlan() {
   const sooner = f.base.hit != null && f.more.hit != null ? f.base.hit - f.more.hit : null;
   const passiveNow = p.current * p.swr / 100 / 12;
   $("#fireTiles").innerHTML = [
-    ["hl", "Đạt tự do tài chính", medAge ? `tuổi ${fmt(Math.ceil(medAge))}` : "ngoài 95 tuổi", medAge ? `khoảng ${fmt(f.medHit / 12, 1)} năm nữa (kịch bản giữa)` : "Hãy tăng số góp hoặc giảm chi tiêu mục tiêu"],
-    ["", "Chắc chắn hơn (80%)", p80Age ? `trước tuổi ${fmt(Math.ceil(p80Age))}` : "chưa chắc", "Trong 700 kịch bản thị trường ngẫu nhiên"],
+    p.current >= f.fi
+      ? ["hl", "Đạt tự do tài chính", "đã đạt", "Tài sản hiện có đã đủ con số tự do tài chính"]
+      : ["hl", "Đạt tự do tài chính", medAge ? `tuổi ${fmt(Math.ceil(medAge))}` : `sau tuổi ${fmt(p.age + f.H / 12)}`, medAge ? `khoảng ${fmt(f.medHit / 12, 1)} năm nữa (kịch bản giữa)` : "Hãy tăng số góp hoặc giảm chi tiêu mục tiêu"],
+    ["", "Chắc chắn hơn (80%)", p80Age ? (f.p80Hit === 0 ? "đã đạt" : `trước tuổi ${fmt(Math.ceil(p80Age))}`) : "chưa chắc", "Trong 700 kịch bản thị trường ngẫu nhiên"],
     ["", "Thu nhập thụ động hiện có", vndShort(passiveNow), `mỗi tháng, bằng ${pctu(passiveNow / p.expense * 100, 0)} chi tiêu mục tiêu`],
     ["", "Góp thêm 1 triệu/tháng", sooner != null ? `sớm hơn ${fmt(sooner / 12, 1)} năm` : "—", "So với kế hoạch hiện tại"],
   ].map(([c, k, v, d]) => `<div class="tile ${c}"><span class="k">${k}</span><span class="v">${esc(v)}</span><span class="d">${esc(d)}</span></div>`).join("");
@@ -1396,9 +1443,8 @@ function renderStreak() {
   $("#heat").innerHTML = html;
 }
 
-/* ---------- persistence: this device + the account's private store ---------- */
+/* ---------- persistence: this browser only (moved between devices with a plan code) ---------- */
 const LS = "laikep.plan.v1";
-const REMOTE = {ref: null, saving: false, dirty: false, timer: 0, first: true};
 function mergePlan(d) {
   // rebuild field by field so a stored or pasted plan can only carry numbers and known ids
   const base = DEFAULT_PLAN(), out = {...base}, ids = Object.keys(BUCKETS);
@@ -1420,48 +1466,22 @@ function mergePlan(d) {
 const toB64 = s => { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
 const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
 const planCode = () => "LK1." + toB64(JSON.stringify(S.plan));
-function loadLocal() { try { const s = localStorage.getItem(LS); if (s) S.plan = mergePlan(JSON.parse(s)); } catch (e) { /* storage unavailable */ } }
+// Storage can be unavailable (private browsing, blocked site data): the page then works without saving.
+let storageOk = true;
+function loadLocal() {
+  try { const s = localStorage.getItem(LS); if (s) S.plan = mergePlan(JSON.parse(s)); }
+  catch (e) { storageOk = false; }
+  setSaveNote();
+}
 function savePlan() {
   S.plan.updatedAt = Date.now();
-  try { localStorage.setItem(LS, JSON.stringify(S.plan)); } catch (e) { /* ignore */ }
-  if (REMOTE.ref) { clearTimeout(REMOTE.timer); REMOTE.timer = setTimeout(flushRemote, 900); }
+  try { localStorage.setItem(LS, JSON.stringify(S.plan)); storageOk = true; }
+  catch (e) { storageOk = false; }
+  setSaveNote();
 }
-async function flushRemote() {
-  if (!REMOTE.ref) return;
-  if (REMOTE.saving) { REMOTE.dirty = true; return; }
-  REMOTE.saving = true;
-  try { await REMOTE.ref.set(JSON.parse(JSON.stringify(S.plan))); setSync("ok"); }
-  catch (e) { if (e && e.code === "unavailable") { REMOTE.saving = false; setTimeout(flushRemote, 1500 + Math.random() * 1500); return; } setSync("err"); }
-  REMOTE.saving = false;
-  if (REMOTE.dirty) { REMOTE.dirty = false; flushRemote(); }
-}
-function setSync(s) {
-  const txt = {local: "Lưu trên thiết bị này", connecting: "Đang kết nối đồng bộ…", ok: "Đồng bộ giữa Mac và điện thoại", slow: "Chưa kết nối được, đang lưu trên máy", err: "Không đồng bộ được, đang lưu trên máy"}[s];
-  for (const id of ["#syncRail", "#syncPlan"]) { const el = $(id); if (el) { el.dataset.s = s; el.lastElementChild.textContent = txt; } }
-}
-async function initRemote() {
-  try {
-    if (!window.claude || typeof window.claude.use !== "function") return setSync("local");
-    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
-    if (!db || !user) return setSync("local");
-    const id = await user.id(); if (!id) return setSync("local");
-    REMOTE.ref = db.doc("data/users/" + id + "/plan");
-    setSync("connecting");
-    const t = setTimeout(() => setSync("slow"), 10000);
-    REMOTE.ref.onSnapshot(snap => {
-      if (snap.metadata.fromCache) return;
-      clearTimeout(t); setSync("ok");
-      const remote = snap.exists ? snap.data() : null;
-      if (remote && (remote.updatedAt || 0) > (S.plan.updatedAt || 0)) {
-        S.plan = mergePlan(remote);
-        try { localStorage.setItem(LS, JSON.stringify(S.plan)); } catch (e) { /* ignore */ }
-        if (S.view === "ke-hoach") renderPlan();
-      } else if (REMOTE.first && (S.plan.updatedAt || 0) > ((remote && remote.updatedAt) || 0)) {
-        flushRemote(); // this device has newer edits than the account copy
-      }
-      REMOTE.first = false;
-    }, () => { clearTimeout(t); setSync("err"); REMOTE.ref = null; });
-  } catch (e) { setSync("local"); }
+function setSaveNote() {
+  const txt = storageOk ? "Lưu trên trình duyệt này" : "Trình duyệt đang chặn lưu dữ liệu";
+  for (const id of ["#syncRail", "#syncPlan"]) { const el = $(id); if (el) { el.dataset.s = storageOk ? "ok" : "err"; el.lastElementChild.textContent = txt; } }
 }
 
 /* ============================================================
@@ -1566,26 +1586,55 @@ function bindEvents() {
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === "tong-quan") drawLeaf(); if (S.view === "thi-truong" && S.data) { const wide = matchMedia("(min-width:701px)").matches; $$(".mob-chg").forEach(el => el.hidden = wide); } }, 150); });
 }
 
+function showBanner(kind, title, text) {
+  const b = $("#banner");
+  b.className = "banner " + kind;
+  b.replaceChildren();
+  const t = document.createElement("b"); t.textContent = title;
+  const p = document.createElement("span"); p.textContent = text;
+  b.append(t, p); b.hidden = false;
+}
+const STALE_HOURS = 84; // Saturday's run to Monday's run is ~72 h; more than that means updates stopped
+function checkFreshness() {
+  const age = (Date.now() - new Date(S.data.generatedAt).getTime()) / 36e5;
+  const stale = !(age < STALE_HOURS);
+  $$(".dot").forEach(d => d.classList.toggle("stale", stale));
+  if (stale) showBanner("warn", `Số liệu đã cũ ${fmt(Math.floor(age / 24))} ngày.`,
+    navigator.onLine === false ? "Máy đang không có mạng nên trang hiển thị bản đã lưu lần trước."
+      : "Lần cập nhật tự động gần đây có thể đã lỗi. Kiểm tra tab Actions của kho lai-kep trên GitHub.");
+}
 async function boot() {
   loadLocal();
   bindEvents();
   route();
-  initRemote();
+  let raw;
   try {
     const r = await fetch("data/market.json", {cache: "no-cache"});
     if (!r.ok) throw new Error("HTTP " + r.status);
-    S.data = await r.json();
+    raw = await r.json();
+  } catch (e) {
+    showBanner("err", "Chưa tải được số liệu thị trường.", "Kiểm tra kết nối mạng rồi tải lại trang. Các công cụ ở trang Kế hoạch vẫn cần số liệu này để chạy.");
+    return;
+  }
+  try {
+    S.data = raw;
     prepare();
     const u = updText();
     $("#updRail").textContent = u; $("#updTop").textContent = u;
     if (S.data.errors?.length) $("#dataErrors").textContent = `Lần cập nhật gần nhất có ${S.data.errors.length} mã không tải được và đang dùng số liệu cũ hơn.`;
+    checkFreshness();
     initSim();
     renderView(S.view);
   } catch (e) {
-    $$(".view").forEach(v => { if (!v.hidden) v.insertAdjacentHTML("afterbegin", `<div class="err-box"><b>Chưa tải được số liệu thị trường.</b> Kiểm tra kết nối mạng rồi tải lại trang. Chi tiết: ${esc(e.message)}</div>`); });
+    console.error(e);
+    showBanner("err", "Số liệu thị trường bị lỗi định dạng.", "Tệp data/market.json có thể đã bị ghi hỏng. Chạy lại bước cập nhật trong tab Actions trên GitHub.");
   }
 }
 boot();
+// Offline support: keeps the last copy of the page and data so the home-screen app opens without network.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").catch(e => console.warn("Không bật được chế độ ngoại tuyến:", e));
+}
 </script>
 </body>
 </html>

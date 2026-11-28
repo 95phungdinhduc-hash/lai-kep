@@ -12,10 +12,17 @@ import argparse
 import datetime as dt
 import json
 import math
+import os
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
+
+def utc(ts):
+    """Unix timestamp -> timezone-aware UTC datetime (utcfromtimestamp is deprecated)."""
+    return dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+
 
 PAUSE = 1.5  # seconds between requests, to stay under Yahoo's rate limit
 UA = "Mozilla/5.0"
@@ -78,8 +85,8 @@ def fetch(symbol, rng="max", interval="1d", retries=3):
             # 429 means "slow down": wait longer each time, then give up politely
             time.sleep((10 if "429" in str(e) else 2) * (i + 1))
     if "429" in str(last):
-        raise RateLimited(f"{symbol}: {last}")
-    raise RuntimeError(f"{symbol}: {last}")
+        raise RateLimited(f"{symbol}: {last}") from last
+    raise RuntimeError(f"{symbol}: {last}") from last
 
 
 def clean_series(res):
@@ -94,7 +101,7 @@ def clean_series(res):
             continue
         # +6h keeps month-start bars inside their month when daylight saving
         # time shifts the exchange offset (gmtoffset is today's offset only).
-        day = dt.datetime.utcfromtimestamp(t + tz + 6 * 3600).date()
+        day = utc(t + tz + 6 * 3600).date()
         out[day] = (c, a)  # later rows of the same day win
     days = sorted(out)
     return days, [out[d][0] for d in days], [out[d][1] for d in days]
@@ -181,7 +188,7 @@ def dividend_yield(res, price, last_day):
     cutoff = dt.datetime.combine(last_day - dt.timedelta(days=365), dt.time())
     total = 0.0
     for v in divs.values():
-        when = dt.datetime.utcfromtimestamp(v["date"])
+        when = utc(v["date"]).replace(tzinfo=None)
         if when >= cutoff:
             total += v["amount"]
     return total / price * 100 if total else None
@@ -214,7 +221,7 @@ def quote_only(meta, group, symbol, label, name, kind):
     prev = meta.get("chartPreviousClose") or meta.get("previousClose")
     if not price:
         raise RuntimeError(f"{symbol}: no data")
-    when = dt.datetime.utcfromtimestamp(meta.get("regularMarketTime", 0) + meta.get("gmtoffset", 0)).date()
+    when = utc(meta.get("regularMarketTime", 0) + meta.get("gmtoffset", 0)).date()
     return {"symbol": symbol, "label": label, "name": name, "group": group, "kind": kind,
             "currency": meta.get("currency", "USD"), "exchange": meta.get("fullExchangeName"),
             "quoteOnly": True, "price": sig(price), "prev": sig(prev), "asOf": when.isoformat(),
@@ -236,7 +243,7 @@ def fix_unadjusted_splits(res, days, close, adj):
         ratio = ev["numerator"] / ev["denominator"]
         if ratio < 1.08:
             continue  # too small to tell apart from a normal trading day
-        when = dt.datetime.utcfromtimestamp(ev["date"]).date()
+        when = utc(ev["date"]).date()
         best = None
         for i in range(1, len(days)):
             if abs((days[i] - when).days) > 20:
@@ -544,8 +551,10 @@ def main():
             old = json.load(f)
         prev_assets = {a["symbol"]: a for a in old.get("assets", [])}
         prev_macro = old.get("macro", {})
-    except (OSError, ValueError):
-        pass
+    except FileNotFoundError:
+        pass  # first run: nothing to fall back on
+    except (OSError, ValueError) as e:
+        print(f"Previous data unreadable, starting fresh: {e}", file=sys.stderr)
 
     # If Yahoo keeps answering 429, stop asking for the rest of this run.
     state = {"limited": 0}
@@ -606,8 +615,17 @@ def main():
         "notes": notes(assets, macro, thermo),
         "errors": errors,
     }
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    # write to a temporary file first so an interrupted run never leaves a half-written file
+    out_dir = os.path.dirname(os.path.abspath(args.out))
+    fd, tmp = tempfile.mkstemp(prefix=".market-", suffix=".json", dir=out_dir)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, args.out)
+    except BaseException:
+        os.unlink(tmp)
+        raise
     print(f"wrote {args.out}: {len(assets)} assets, {len(macro)} macro, errors={len(errors)}", file=sys.stderr)
 
 
