@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx="82%" cy="8%" r="95%"><stop offset="0" stop-color="#3B2A16"/><stop offset=".55" stop-color="#150F0B"/><stop offset="1" stop-color="#0D0907"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <g transform="rotate(-4 256 256)">
+    <rect x="116" y="116" width="280" height="280" rx="44" fill="#C2402B"/>
+    <rect x="134" y="134" width="244" height="244" rx="30" fill="none" stroke="#F7E3C9" stroke-opacity=".35" stroke-width="6"/>
+    <text x="256" y="304" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="138" fill="#F7E3C9">LK</text>
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+# Cập nhật dữ liệu thị trường và đăng trang Lãi Kép lên GitHub Pages.
+# - Hằng ngày (thứ Hai đến thứ Bảy) lúc 16:30 giờ Việt Nam: lấy giá mới, lưu vào kho, đăng lại trang.
+# - Mỗi lần đẩy code lên nhánh main: đăng lại trang với dữ liệu đang có.
+# - Có thể bấm chạy tay trong tab Actions (Run workflow).
+name: Cập nhật dữ liệu và đăng trang
+
+on:
+  schedule:
+    - cron: "30 9 * * 1-6"   # 09:30 UTC = 16:30 giờ Việt Nam
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lấy dữ liệu mới từ Yahoo Finance
+        if: github.event_name != 'push'
+        # Nếu Yahoo từ chối hoặc lỗi mạng, giữ dữ liệu cũ và vẫn đăng trang.
+        continue-on-error: true
+        run: python3 -W ignore updater/update_market.py --out site/data/market.json
+
+      - name: Lưu dữ liệu vào kho
+        if: github.event_name != 'push'
+        run: |
+          if git diff --quiet -- site/data/market.json; then
+            echo "Dữ liệu không đổi, không cần lưu."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/market.json
+          git commit -m "Cập nhật dữ liệu thị trường $(date -u +%Y-%m-%d)"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lãi Kép</title>
+<meta name="description" content="Theo dõi cổ phiếu, ETF, trái phiếu, vàng; mô phỏng đầu tư định kỳ và lập kế hoạch tự do tài chính.">
+<meta name="theme-color" content="#110C09">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lãi Kép">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a black-lacquer (sơn mài) panel app. Gold-leaf hero, side rail on desktop, bottom tab bar on phone.
+   One deliberate dark world; Vietnamese price-board colours carry market state. */
+:root{
+  --lacquer:#110C09; --lacquer-2:#1A130F; --lacquer-3:#241A14; --line:#3B2C22; --line-soft:#2A1F18;
+  --gold:#D9AE5C; --gold-hi:#F3D58F; --gold-lo:#8A6A35;
+  --egg:#F2E8D8; --egg-2:#CFC2AE; --muted:#9D8C7B; --faint:#6E5F52;
+  --son:#C2402B;
+  --up:#3CC17C; --down:#EA5A4E; --ref:#E4C24B; --ceil:#BC84F5; --floor:#4DB9EA;
+  --cold:#4DB9EA; --hot:#D9462F;
+  --b-vn:#D9AE5C; --b-world:#6FA8D0; --b-div:#B790D0; --b-reit:#72C5B5; --b-vnm:#E9CFA6; --b-bond:#93BE9C; --b-gold:#CC7F50;
+  --f-display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --gutter:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  --rail:248px;
+  color-scheme:dark;
+  /* keep content clear of the notch and home bar on phones */
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html{background:#110C09}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--lacquer);color:var(--egg);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+a{color:var(--gold-hi);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;border-radius:6px}
+.num,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.atmos{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 520px at 85% -8%, rgba(217,174,92,.11), transparent 62%),
+  radial-gradient(700px 480px at -12% 104%, rgba(194,64,43,.09), transparent 60%),
+  var(--lacquer)}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;padding:28px 18px 22px 22px;border-right:1px solid var(--line-soft);background:linear-gradient(180deg,rgba(26,19,15,.9),rgba(17,12,9,.6))}
+.brand{display:flex;align-items:center;gap:12px;color:var(--egg)}
+.brand:hover{text-decoration:none}
+.seal{width:38px;height:38px;border-radius:7px;background:var(--son);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:15px;color:#F7E3C9;letter-spacing:.02em;box-shadow:inset 0 0 0 2px rgba(247,227,201,.25),0 6px 18px rgba(194,64,43,.25);transform:rotate(-4deg)}
+.brand-name{font-family:var(--f-display);font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1}
+.brand-sub{display:block;font-family:var(--f-body);font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:4px;font-weight:400}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--egg-2);font-weight:500;font-size:14.5px}
+.nav a:hover{background:var(--lacquer-3);text-decoration:none;color:var(--egg)}
+.nav a[aria-current="page"]{background:linear-gradient(90deg,rgba(217,174,92,.16),rgba(217,174,92,.03));color:var(--gold-hi);box-shadow:inset 0 0 0 1px rgba(217,174,92,.22)}
+.nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;font-size:12px;color:var(--muted)}
+.rail-foot .num{color:var(--egg-2)}
+.topbar,.tabbar{display:none}
+
+.main{min-width:0;padding-block:28px 72px;padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.view{display:flex;flex-direction:column;gap:28px;animation:rise .45s ease both}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
+
+/* ---------- type ---------- */
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:clamp(1.35rem,1.1rem + .9vw,1.75rem)}
+h3{font-size:1.125rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lede{color:var(--egg-2);font-size:1.0625rem;max-width:60ch;line-height:1.65}
+.fine{font-size:12.5px;color:var(--muted);line-height:1.6;max-width:90ch}
+.muted{color:var(--muted)}
+.view-head{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.view-head h1{font-size:clamp(1.9rem,1.2rem + 2.6vw,3rem)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- surfaces ---------- */
+.panel{background:linear-gradient(180deg,var(--lacquer-2),rgba(26,19,15,.55));border:1px solid var(--line-soft);border-radius:18px;padding:22px;min-width:0}
+.panel > h2,.panel > .sec-head{margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14.5px;border:1px solid transparent;transition:transform .15s ease,box-shadow .2s ease,background .2s}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn.gold{background:linear-gradient(135deg,var(--gold-hi),var(--gold) 48%,var(--gold-lo));color:#1C130A;box-shadow:0 8px 26px rgba(217,174,92,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{border-color:var(--line);color:var(--egg);background:rgba(36,26,20,.5)}
+.btn.ghost:hover{border-color:var(--gold-lo)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.link{background:none;border:0;padding:0;color:var(--gold-hi);font-size:13px;font-weight:500}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.chip.up{color:var(--up);background:rgba(60,193,124,.08)}
+.chip.down{color:var(--down);background:rgba(234,90,78,.08)}
+.chip.ref{color:var(--ref);background:rgba(228,194,75,.08)}
+.chip.neutral{color:var(--egg-2);border-color:var(--line)}
+.up{color:var(--up)}.down{color:var(--down)}.ref{color:var(--ref)}.ceil{color:var(--ceil)}.floor{color:var(--floor)}
+.skel{background:linear-gradient(90deg,var(--lacquer-2),var(--lacquer-3),var(--lacquer-2));background-size:200% 100%;animation:sk 1.4s linear infinite;border-radius:8px;min-height:14px}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:26px;border:1px solid var(--line);background:
+  radial-gradient(120% 90% at 100% 0%, rgba(217,174,92,.10), transparent 55%),
+  linear-gradient(160deg,#1C140F 0%,#120D0A 55%,#160F0B 100%);
+  padding:clamp(22px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:clamp(22px,4vw,48px);align-items:center;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 1px 0 rgba(243,213,143,.06)}
+.leaf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero > *:not(.leaf){position:relative}
+.hero-copy{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hero h1{font-size:clamp(2.3rem,1.3rem + 4.2vw,4.4rem);font-weight:500;line-height:1.02;letter-spacing:-.025em;font-variation-settings:"opsz" 144}
+.hero h1 em{font-style:italic;font-weight:400;display:block;background:linear-gradient(100deg,var(--gold-lo) 0%,var(--gold-hi) 28%,var(--gold) 52%,#FBE6B0 70%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px rgba(60,193,124,.15)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.story{display:grid;gap:10px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:14px 0}
+.story-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline}
+.story-row .what{color:var(--egg-2);font-size:13.5px}
+.story-row .what b{color:var(--egg);font-weight:600}
+.story-row .val{font-family:var(--f-mono);font-size:1.25rem;font-weight:600;color:var(--gold-hi);text-align:right}
+.story-row .sub{grid-column:1/-1;font-size:12px;color:var(--muted)}
+
+.thermo{background:rgba(17,12,9,.72);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.thermo-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#gauge{width:100%;max-width:360px;margin:0 auto;display:block;overflow:visible}
+#gauge .needle{transform-box:view-box;transform-origin:160px 168px;transition:transform 1.6s cubic-bezier(.2,.9,.25,1.15)}
+.thermo-read{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-8px;text-align:center}
+.thermo-read strong{font-family:var(--f-display);font-size:2.6rem;font-weight:600;line-height:1}
+.thermo-read span{font-size:14px;font-weight:600}
+.thermo-msg{font-size:13.5px;color:var(--egg-2);text-align:center;line-height:1.55;max-width:42ch;margin:2px auto 0}
+.thermo-parts{list-style:none;margin:6px 0 0;padding:12px 0 0;border-top:1px solid var(--line-soft);display:grid;gap:9px}
+.thermo-parts li{display:grid;grid-template-columns:minmax(0,1fr) 64px 28px;gap:10px;align-items:center;font-size:12.5px}
+.thermo-parts .t{color:var(--egg-2);min-width:0}
+.thermo-parts .t small{display:block;color:var(--muted);font-size:11.5px}
+.bar{height:5px;border-radius:3px;background:var(--line-soft);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,var(--cold),var(--gold) 50%,var(--hot));background-size:64px 100%}
+
+/* ---------- price board ---------- */
+.board{border-radius:16px;border:1px solid var(--line-soft);background:#0B0806;overflow:hidden}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.legend-vn{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.legend-vn span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:currentColor;vertical-align:0}
+.board-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;scrollbar-width:none}
+.board-row::-webkit-scrollbar{display:none}
+.tick{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-right:1px solid var(--line-soft);background:none;border-top:0;border-bottom:0;border-left:0;text-align:left;min-width:0}
+.tick:hover{background:var(--lacquer-2)}
+.tick .s{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:500}
+.tick .p{font-family:var(--f-mono);font-size:15.5px;font-weight:600}
+.tick .c{font-family:var(--f-mono);font-size:12.5px}
+
+/* ---------- notes ---------- */
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.notes li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;color:var(--egg-2);font-size:14.5px;line-height:1.6}
+.notes li::before{content:"";width:8px;height:8px;margin-top:8px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.buy-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.buy-table th{font-weight:500;color:var(--muted);text-align:right;padding:0 0 10px;font-size:12px}
+.buy-table th:first-child,.buy-table td:first-child{text-align:left}
+.buy-table td{padding:10px 0;border-top:1px solid var(--line-soft);text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.buy-table td:first-child{font-family:var(--f-body)}
+.buy-table td b{font-family:var(--f-mono);font-weight:600}
+.buy-table td small{display:block;color:var(--muted);font-family:var(--f-body);font-size:11.5px}
+
+/* ---------- model cards ---------- */
+.models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.model{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:18px;border:1px solid var(--line-soft);background:linear-gradient(180deg,var(--lacquer-2),rgba(26,19,15,.4));min-width:0}
+.model-top{display:flex;gap:14px;align-items:center}
+.model-top svg{flex:none}
+.model h3{font-size:1.25rem}
+.model .tag{font-size:12.5px;color:var(--muted)}
+.wlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.wlist li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;color:var(--egg-2)}
+.wlist i{width:10px;height:10px;border-radius:3px}
+.kv{display:grid;gap:8px;font-size:13px;margin:0}
+.kv div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line-soft);padding-top:8px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--f-mono);font-weight:600;text-align:right}
+.model .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+
+/* ---------- principles ---------- */
+.principles ol{list-style:none;counter-reset:p;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px}
+.principles li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px}
+.principles li::before{content:counter(p);grid-row:span 2;font-family:var(--f-display);font-size:2.2rem;line-height:1;color:var(--gold);font-weight:400;font-style:italic}
+.principles b{font-weight:600;color:var(--egg)}
+.principles span{color:var(--egg-2);font-size:14px}
+
+/* ---------- market ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(36,26,20,.5);font-size:13.5px;font-weight:500;color:var(--egg-2)}
+.chips button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1C130A;font-weight:600}
+.mkt{padding:0;overflow:hidden}
+.mkt-scroll{overflow-x:auto}
+.mrow{--cols:minmax(200px,1.8fr) 112px minmax(96px,1fr) 80px 80px 84px 74px 74px 70px 120px;display:grid;grid-template-columns:var(--cols);gap:12px;align-items:center;padding:12px 20px;min-width:1060px;border:0;border-top:1px solid var(--line-soft);background:none;width:100%;text-align:right}
+.mrow > :first-child{text-align:left}
+button.mrow:hover{background:rgba(36,26,20,.6)}
+.mrow.head{border-top:0;font-size:11.5px;color:var(--muted);letter-spacing:.04em;padding-block:14px;position:sticky;top:0;background:var(--lacquer-2)}
+.mrow.head button{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:inherit;width:100%}
+.mrow.head button[aria-sort]{color:var(--gold-hi)}
+.mrow .who{display:flex;flex-direction:column;min-width:0}
+.mrow .who b{font-family:var(--f-mono);font-size:14px;font-weight:600}
+.mrow .who span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .num{font-size:13.5px}
+.spark{width:100%;height:32px;display:block}
+.group-label{padding:16px 20px 8px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600;border-top:1px solid var(--line-soft);min-width:1060px}
+.stale{font-size:10.5px;color:var(--ref);margin-left:6px;font-family:var(--f-body)}
+
+/* ---------- charts ---------- */
+.chart{position:relative;width:100%;min-height:200px;touch-action:pan-y}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.chart .grid{stroke:var(--line-soft);stroke-width:1}
+.tip{position:absolute;top:6px;pointer-events:none;background:rgba(11,8,6,.94);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;min-width:150px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:2}
+.tip .t{color:var(--muted);font-family:var(--f-mono);margin-bottom:4px}
+.tip .r{display:flex;justify-content:space-between;gap:14px;font-family:var(--f-mono)}
+.tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--egg-2);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend i.band{height:10px;opacity:.5}
+.legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
+
+/* ---------- forms ---------- */
+.controls{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field > label,.field > .lab{font-size:13px;color:var(--egg-2);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.field output{font-family:var(--f-mono);color:var(--gold-hi);font-weight:600}
+.field small{font-size:11.5px;color:var(--muted)}
+.inp{width:100%;background:#0D0907;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums;color:var(--egg);min-width:0}
+.inp:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(217,174,92,.15)}
+select.inp{font-family:var(--f-body);appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.suffix{position:relative}
+.suffix .inp{padding-right:54px}
+.suffix span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--muted);pointer-events:none}
+input[type=range]{width:100%;accent-color:var(--gold);height:26px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:none;font-size:12px;font-family:var(--f-mono);color:var(--egg-2)}
+.quick button:hover{border-color:var(--gold-lo);color:var(--egg)}
+.fields2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+/* ---------- simulator / plan ---------- */
+.sim{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:20px;align-items:start}
+.sim-out{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{padding:16px;border-radius:14px;background:rgba(26,19,15,.7);border:1px solid var(--line-soft);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--f-mono);font-size:clamp(1.05rem,.9rem + .6vw,1.4rem);font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .d{font-size:12px;color:var(--egg-2)}
+.tile.hl{background:linear-gradient(150deg,rgba(217,174,92,.18),rgba(217,174,92,.04));border-color:rgba(217,174,92,.35)}
+.tile.hl .v{color:var(--gold-hi)}
+.fire{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
+.fi-hero{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:18px;border:1px solid rgba(217,174,92,.3);background:radial-gradient(120% 140% at 100% 0%,rgba(217,174,92,.16),transparent 60%),var(--lacquer-2)}
+.fi-hero .big{font-family:var(--f-display);font-size:clamp(2.2rem,1.4rem + 3vw,3.6rem);font-weight:600;line-height:1;color:var(--gold-hi);letter-spacing:-.02em}
+.fi-hero p:last-child{color:var(--egg-2);font-size:14px;max-width:70ch}
+.milestones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.milestones li{padding:14px;border-radius:14px;border:1px solid var(--line-soft);display:flex;flex-direction:column;gap:4px;min-width:0}
+.milestones .pctm{font-family:var(--f-display);font-size:1.5rem;color:var(--gold);font-weight:600}
+.milestones .age{font-family:var(--f-mono);font-weight:600}
+.milestones small{color:var(--muted);font-size:12px}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--egg-2);text-transform:none;letter-spacing:0;font-weight:500}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.sync[data-s="ok"] i{background:var(--up)}
+.sync[data-s="connecting"] i{background:var(--ref)}
+.sync[data-s="err"] i,.sync[data-s="slow"] i{background:var(--down)}
+
+.split-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.srow{display:grid;grid-template-columns:minmax(150px,1.4fr) 92px minmax(130px,1fr) minmax(140px,1.2fr) 130px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line-soft)}
+.srow.head{border-top:0;font-size:11.5px;color:var(--muted);padding-top:0}
+.srow .bname{display:flex;gap:10px;align-items:center;min-width:0}
+.srow .bname i{width:10px;height:10px;border-radius:3px;flex:none}
+.srow .bname b{display:block;font-weight:600;font-size:14px}
+.srow .bname small{display:block;color:var(--muted);font-size:12px}
+.srow .inp{padding:8px 10px;font-size:14px}
+.wbar{position:relative;height:8px;border-radius:4px;background:var(--line-soft)}
+.wbar i{position:absolute;inset:0 auto 0 0;border-radius:4px;opacity:.9}
+.wbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--egg);border-radius:1px}
+.wcap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px;font-family:var(--f-mono)}
+.put{font-family:var(--f-mono);font-weight:600;text-align:right;font-size:14.5px}
+.put.zero{color:var(--faint)}
+.srow.total{font-weight:600}
+.split-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+.heat{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:5px;align-items:center;max-width:620px}
+.heat .yr{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.heat .mh{font-size:10.5px;color:var(--faint);text-align:center;font-family:var(--f-mono)}
+.heat .c{aspect-ratio:1;border-radius:5px;background:var(--lacquer-3);border:1px solid var(--line-soft);max-width:100%}
+.heat .c.on{border-color:transparent}
+.heat .c.now{box-shadow:0 0 0 1.5px var(--gold-hi)}
+.streak-stats{display:flex;gap:28px;flex-wrap:wrap}
+.streak-stats div{display:flex;flex-direction:column}
+.streak-stats b{font-family:var(--f-display);font-size:2rem;font-weight:600;color:var(--gold-hi);line-height:1.1}
+.streak-stats span{font-size:12.5px;color:var(--muted)}
+
+/* ---------- sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(5,3,2,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{position:relative;width:min(600px,100%);height:100%;overflow-y:auto;background:linear-gradient(180deg,#1C140F,#110C09 40%);border-left:1px solid var(--line);padding:calc(24px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) 24px;display:flex;flex-direction:column;gap:20px;animation:slide .3s ease both;overscroll-behavior:contain}
+.sheet > *{flex-shrink:0}
+@keyframes slide{from{transform:translateX(24px)}to{transform:none}}
+.sheet-close{position:absolute;top:calc(16px + env(safe-area-inset-top, 0px));right:max(16px, env(safe-area-inset-right, 0px));width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--lacquer-2);display:grid;place-items:center;font-size:20px;line-height:1;color:var(--egg-2)}
+.sh-price{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sh-price .p{font-family:var(--f-mono);font-size:2.1rem;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;background:#0D0907}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:12.5px;font-family:var(--f-mono);color:var(--egg-2)}
+.seg button[aria-pressed="true"]{background:var(--lacquer-3);color:var(--gold-hi)}
+.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.statgrid div{padding:12px;border-radius:12px;border:1px solid var(--line-soft);display:flex;flex-direction:column;gap:3px;min-width:0}
+.statgrid span{font-size:11.5px;color:var(--muted)}
+.statgrid b{font-family:var(--f-mono);font-size:15px;font-weight:600}
+
+.foot{border-top:1px solid var(--line-soft);padding-top:22px;display:grid;gap:10px}
+.err-box{padding:22px;border-radius:16px;border:1px solid var(--down);color:var(--egg-2)}
+textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:break-all;min-height:76px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .models{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .principles ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:rgba(17,12,9,.92)}
+  .topbar{display:flex;position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;padding-left:var(--gutter);padding-right:var(--gutter-r);background:rgba(17,12,9,.86);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line-soft)}
+  .topbar .seal{width:30px;height:30px;font-size:12px}
+  .topbar .brand-name{font-size:20px}
+  .topbar .upd{font-size:11.5px;color:var(--muted);text-align:right;line-height:1.3}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom, 0px));padding-left:max(8px, env(safe-area-inset-left, 0px));padding-right:max(8px, env(safe-area-inset-right, 0px));background:rgba(14,10,8,.9);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--line-soft)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;font-size:10.5px;font-weight:500;color:var(--muted);text-align:center;line-height:1.2}
+  .tabbar a:hover{text-decoration:none}
+  .tabbar a[aria-current="page"]{color:var(--gold-hi)}
+  .tabbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .main{padding-left:var(--gutter);padding-right:var(--gutter-r);padding-block:18px calc(96px + env(safe-area-inset-bottom, 0px))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .sim,.fire{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  body{font-size:14.5px}
+  .wrap,.view{gap:22px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:18px;border-radius:16px}
+  .hero{border-radius:22px;padding:22px 18px}
+  .models{grid-template-columns:minmax(0,1fr)}
+  .principles ol{grid-template-columns:minmax(0,1fr)}
+  .milestones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mrow{--cols:minmax(0,1fr) 72px 104px;min-width:0;padding:12px 16px;gap:10px}
+  .mrow .wide{display:none}
+  .mrow .pc{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .group-label{min-width:0;padding-inline:16px}
+  .mrow.head{display:none}
+  .fields2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .srow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
+  .srow.head{display:none}
+  .srow .bname{grid-column:1/-1}
+  .srow .bar-cell{grid-column:1/-1}
+  .srow .tcell::before{content:"Mục tiêu %";display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+  .srow .hcell::before{content:"Đang có (₫)";display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+  .srow .put{grid-column:1/-1;text-align:left}
+  .srow .put::before{content:"Tháng này nạp: ";font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:12.5px}
+  .srow.total .tcell::before,.srow.total .hcell::before{content:none}
+  .sheet-wrap{align-items:flex-end}
+  .sheet{height:92vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:22px max(18px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));animation-name:slideup}
+  .sheet-close{top:14px}
+  @keyframes slideup{from{transform:translateY(30px)}to{transform:none}}
+  .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .story-row .val{font-size:1.1rem}
+  .heat{gap:3px;grid-template-columns:36px repeat(12,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<div class="atmos" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/><path d="M3 19h18"/></symbol>
+  <symbol id="i-market" viewBox="0 0 24 24"><path d="M6 4v16M12 7v13M18 3v15"/><rect x="4" y="8" width="4" height="7" rx="1"/><rect x="10" y="10" width="4" height="5" rx="1"/><rect x="16" y="6" width="4" height="8" rx="1"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="rail" aria-label="Điều hướng">
+    <a class="brand" href="#tong-quan"><span class="seal">LK</span><span><span class="brand-name">Lãi Kép</span><span class="brand-sub">Đầu tư đều đặn mỗi tháng</span></span></a>
+    <nav class="nav">
+      <a href="#tong-quan" data-nav="tong-quan"><svg><use href="#i-home"/></svg>Tổng quan</a>
+      <a href="#thi-truong" data-nav="thi-truong"><svg><use href="#i-market"/></svg>Thị trường</a>
+      <a href="#danh-muc" data-nav="danh-muc"><svg><use href="#i-pie"/></svg>Danh mục mẫu</a>
+      <a href="#mo-phong" data-nav="mo-phong"><svg><use href="#i-sim"/></svg>Mô phỏng DCA</a>
+      <a href="#ke-hoach" data-nav="ke-hoach"><svg><use href="#i-plan"/></svg>Kế hoạch của tôi</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="sync" data-s="local" id="syncRail"><i></i><span>Lưu trên thiết bị này</span></span>
+      <span>Dữ liệu Yahoo Finance<br>cập nhật <span class="num" id="updRail">…</span></span>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <a class="brand" href="#tong-quan"><span class="seal">LK</span><span class="brand-name">Lãi Kép</span></a>
+    <span class="upd">Cập nhật<br><span class="num" id="updTop">…</span></span>
+  </header>
+
+  <main class="main" id="main">
+    <div class="wrap">
+
+      <!-- ===================== TỔNG QUAN ===================== -->
+      <section class="view" data-view="tong-quan" aria-labelledby="h-home">
+        <div class="hero">
+          <canvas class="leaf" id="leaf" aria-hidden="true"></canvas>
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot"></span>Số liệu thị trường <span id="updHero">đang tải…</span></p>
+            <h1 id="h-home">Mỗi tháng gieo một ít,<em>để tiền tự sinh ra tiền.</em></h1>
+            <p class="lede">Theo dõi cổ phiếu, ETF, trái phiếu và vàng bằng số liệu thật, xem nếu đã đầu tư đều đặn từ trước thì giờ có bao nhiêu, và tính ngày tiền làm việc thay bạn.</p>
+            <div class="story" id="heroStory">
+              <div class="skel" style="height:44px"></div><div class="skel" style="height:44px"></div>
+            </div>
+            <div class="cta">
+              <a class="btn gold" href="#ke-hoach">Tính con số tự do của tôi</a>
+              <a class="btn ghost" href="#mo-phong">Mô phỏng đầu tư định kỳ</a>
+            </div>
+          </div>
+          <div class="thermo" aria-labelledby="thermoTitle">
+            <div class="thermo-head"><span class="label" id="thermoTitle">Nhiệt kế thị trường</span><button class="link" id="thermoToggle" aria-expanded="false" aria-controls="thermoParts">Cách tính</button></div>
+            <svg id="gauge" viewBox="0 0 320 196" role="img" aria-label="Nhiệt kế thị trường"></svg>
+            <div class="thermo-read"><strong class="num" id="thermoScore">–</strong><span id="thermoLabel">Đang đọc dữ liệu</span></div>
+            <p class="thermo-msg" id="thermoMsg"></p>
+            <ul class="thermo-parts" id="thermoParts" hidden></ul>
+          </div>
+        </div>
+
+        <div class="board" aria-label="Bảng điện">
+          <div class="board-head">
+            <span class="label">Bảng điện</span>
+            <span class="legend-vn"><span class="up">Tăng</span><span class="down">Giảm</span><span class="ref">Tham chiếu</span><span class="ceil">Trần</span><span class="floor">Sàn</span></span>
+          </div>
+          <div class="board-row" id="board"></div>
+        </div>
+
+        <div class="grid2">
+          <section class="panel">
+            <h2>Tháng này, số liệu nói gì</h2>
+            <ul class="notes" id="notes"><li><div class="skel" style="height:40px;width:100%"></div></li></ul>
+          </section>
+          <section class="panel">
+            <div class="sec-head"><h2>1 triệu đồng mua được gì</h2></div>
+            <div id="buyNow"><div class="skel" style="height:160px"></div></div>
+            <p class="fine" style="margin-top:12px">So giá hôm nay với giá trung bình cuối tháng của 12 tháng qua, đã quy đổi sang VND. Giá thấp hơn trung bình nghĩa là khoản góp tháng này mua được nhiều đơn vị hơn.</p>
+          </section>
+        </div>
+
+        <section>
+          <div class="sec-head" style="margin-bottom:16px"><h2>Bốn danh mục mẫu</h2><a href="#danh-muc">So sánh chi tiết →</a></div>
+          <div class="models" id="modelsMini"></div>
+        </section>
+
+        <section class="panel principles">
+          <h2>Thứ tự ưu tiên của người đầu tư đều đặn</h2>
+          <ol>
+            <li><b>Quỹ dự phòng trước tiên</b><span>Để riêng 6 tháng chi tiêu ở tiền gửi hoặc quỹ thị trường tiền tệ. Có nó, bạn không phải bán tài sản lúc thị trường xấu.</span></li>
+            <li><b>Trả hết nợ lãi cao</b><span>Thẻ tín dụng, vay tiêu dùng 20–40%/năm. Trả nợ là khoản lợi nhuận chắc chắn mà không cổ phiếu nào sánh được.</span></li>
+            <li><b>Tự động hóa ngày góp</b><span>Chọn một ngày cố định, ví dụ ngay sau ngày nhận lương. Đặt lệnh mua trước khi kịp tiêu.</span></li>
+            <li><b>Chọn rổ rộng, phí thấp</b><span>Quỹ chỉ số và ETF chia rủi ro ra hàng chục, hàng trăm doanh nghiệp. Phí quản lý thấp giữ lại nhiều lãi kép hơn.</span></li>
+            <li><b>Cân lại bằng tiền mới</b><span>Phần nào đang thấp hơn tỷ trọng mục tiêu thì tháng này nạp vào đó. Trang Kế hoạch tính sẵn cho bạn.</span></li>
+            <li><b>Không dừng khi thị trường giảm</b><span>Tháng giá thấp là tháng cùng số tiền mua được nhiều nhất. Thời gian ở trong thị trường quan trọng hơn chọn thời điểm.</span></li>
+          </ol>
+        </section>
+      </section>
+
+      <!-- ===================== THỊ TRƯỜNG ===================== -->
+      <section class="view" data-view="thi-truong" aria-labelledby="h-mkt" hidden>
+        <header class="view-head">
+          <p class="eyebrow" id="mktEyebrow">Cổ phiếu · ETF · Trái phiếu · Vàng</p>
+          <h1 id="h-mkt">Thị trường hôm nay</h1>
+          <p class="lede">Chạm vào từng mã để xem biểu đồ, rủi ro và kết quả nếu đã đầu tư định kỳ. Lợi nhuận dài hạn tính cả cổ tức tái đầu tư.</p>
+        </header>
+        <div class="chips" id="mktFilter" role="group" aria-label="Lọc theo nhóm">
+          <button type="button" data-f="all" aria-pressed="true">Tất cả</button>
+          <button type="button" data-f="vn" aria-pressed="false">Việt Nam</button>
+          <button type="button" data-f="global" aria-pressed="false">Toàn cầu</button>
+          <button type="button" data-f="bond" aria-pressed="false">Trái phiếu</button>
+          <button type="button" data-f="alt" aria-pressed="false">Vàng &amp; khác</button>
+        </div>
+        <div class="panel mkt"><div class="mkt-scroll" id="mktTable"><div class="skel" style="height:420px;margin:20px"></div></div></div>
+        <div class="grid2">
+          <section class="panel">
+            <h2>Lợi suất trái phiếu chính phủ Mỹ</h2>
+            <div class="legend" id="curveLegend"></div>
+            <div class="chart" id="curveChart"></div>
+            <p class="fine" id="curveNote" style="margin-top:10px"></p>
+          </section>
+          <section class="panel">
+            <h2>Tỷ giá USD/VND</h2>
+            <div class="legend" id="fxLegend"></div>
+            <div class="chart" id="fxChart"></div>
+            <p class="fine" style="margin-top:10px">Tài sản định giá bằng USD được quy đổi theo tỷ giá từng tháng trong mọi phép tính của Lãi Kép, nên lợi nhuận hiển thị là lợi nhuận bằng tiền đồng.</p>
+          </section>
+        </div>
+        <p class="fine"><b>Cách đọc:</b> CAGR là tăng trưởng kép mỗi năm. Biến động là độ lệch chuẩn lợi nhuận hằng năm. Sụt giảm sâu nhất là mức rơi lớn nhất từ đỉnh xuống đáy, tính theo giá cuối tháng. Xu hướng so giá hiện tại với trung bình 10 tháng và trung bình 200 phiên. Lợi suất cổ tức tính trên cổ tức tiền mặt 12 tháng gần nhất. Nguồn dữ liệu không có lịch sử VN-Index và thiếu giá ETF VN30 từ cuối 2022 đến hết 2024; các tháng thiếu được ước tính theo diễn biến các cổ phiếu lớn và được ghi chú ở nơi sử dụng. Giá cổ phiếu Việt Nam có thể chưa điều chỉnh đầy đủ cho cổ tức bằng cổ phiếu.</p>
+      </section>
+
+      <!-- ===================== DANH MỤC MẪU ===================== -->
+      <section class="view" data-view="danh-muc" aria-labelledby="h-models" hidden>
+        <header class="view-head">
+          <p class="eyebrow" id="modelsEyebrow">Kiểm chứng bằng dữ liệu lịch sử</p>
+          <h1 id="h-models">Bốn cách chia giỏ trứng</h1>
+          <p class="lede">Mỗi danh mục là một tỷ lệ cố định giữa cổ phiếu Việt Nam, cổ phiếu toàn cầu, trái phiếu và vàng, cân lại mỗi tháng. Số liệu tính bằng VND từ cùng một mốc để so sánh công bằng.</p>
+        </header>
+        <div class="models" id="modelsFull"></div>
+        <section class="panel">
+          <div class="sec-head"><h2>100 triệu ban đầu sẽ thành bao nhiêu</h2><span class="muted" id="modelsRange" style="font-size:13px"></span></div>
+          <div class="legend" id="modelsLegend"></div>
+          <div class="chart" id="modelsChart"></div>
+        </section>
+        <p class="fine">Các danh mục trên là ví dụ giáo dục dựng từ quỹ có dữ liệu công khai, không phải khuyến nghị mua bán. Kết quả quá khứ không bảo đảm kết quả tương lai. Hãy cân nhắc mục tiêu, thời gian và khả năng chịu lỗ của chính bạn, và hỏi chuyên gia tư vấn được cấp phép nếu cần.</p>
+      </section>
+
+      <!-- ===================== MÔ PHỎNG ===================== -->
+      <section class="view" data-view="mo-phong" aria-labelledby="h-sim" hidden>
+        <header class="view-head">
+          <p class="eyebrow">Dữ liệu thật · tính bằng VND</p>
+          <h1 id="h-sim">Nếu tôi đã góp đều đặn từ trước?</h1>
+          <p class="lede">Chọn một mã hoặc một danh mục, số tiền mỗi tháng và năm bắt đầu. Mỗi tháng mua theo giá cuối tháng, cổ tức được tái đầu tư.</p>
+        </header>
+        <div class="sim">
+          <form class="panel controls" id="simForm" autocomplete="off">
+            <div class="field"><label for="simAsset">Đầu tư vào</label><select class="inp" id="simAsset"></select></div>
+            <div class="field"><label for="simAmt">Mỗi tháng góp</label>
+              <div class="suffix"><input class="inp" id="simAmt" inputmode="numeric" value="5.000.000"><span>₫</span></div>
+              <div class="quick" data-for="simAmt"><button type="button" data-v="1000000">1 tr</button><button type="button" data-v="3000000">3 tr</button><button type="button" data-v="5000000">5 tr</button><button type="button" data-v="10000000">10 tr</button><button type="button" data-v="20000000">20 tr</button></div>
+            </div>
+            <div class="field"><label for="simStart">Bắt đầu từ <output id="simStartOut" for="simStart"></output></label><input type="range" id="simStart" min="2010" max="2025" value="2015"></div>
+            <div class="field"><label for="simStep">Tăng tiền góp mỗi năm <output id="simStepOut" for="simStep">0%</output></label><input type="range" id="simStep" min="0" max="15" step="1" value="0"><small>Ví dụ lương tăng 5% thì góp cũng tăng 5%.</small></div>
+            <div class="field"><label for="simSav">So với gửi tiết kiệm</label><div class="suffix"><input class="inp" id="simSav" type="number" step="0.1" min="0" max="20" value="5.5"><span>%/năm</span></div><small>Giả định lãi suất tiền gửi, bạn tự chỉnh.</small></div>
+          </form>
+          <div class="sim-out">
+            <div class="tiles" id="simTiles"></div>
+            <div class="panel"><div class="legend" id="simLegend"></div><div class="chart" id="simChart"></div></div>
+            <p class="fine" id="simNote"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== KẾ HOẠCH ===================== -->
+      <section class="view" data-view="ke-hoach" aria-labelledby="h-plan" hidden>
+        <header class="view-head">
+          <p class="eyebrow">Kế hoạch của bạn <span class="sync" data-s="local" id="syncPlan"><i></i><span>Lưu trên thiết bị này</span></span></p>
+          <h1 id="h-plan">Bao giờ tiền làm việc thay bạn?</h1>
+          <p class="lede">Con số tự do tài chính là số tài sản đủ để mỗi năm rút ra một phần nhỏ trang trải chi tiêu mà không cạn. Mọi số tiền dưới đây tính theo sức mua hôm nay.</p>
+        </header>
+        <div class="fire">
+          <form class="panel controls" id="fireForm" autocomplete="off">
+            <div class="fields2">
+              <div class="field"><label for="fAge">Tuổi hiện tại</label><input class="inp" id="fAge" type="number" min="16" max="80" inputmode="numeric"></div>
+              <div class="field"><label for="fSwr">Tỷ lệ rút/năm</label><div class="suffix"><input class="inp" id="fSwr" type="number" step="0.1" min="2" max="8"><span>%</span></div></div>
+            </div>
+            <div class="field"><label for="fExp">Chi tiêu mong muốn mỗi tháng</label><div class="suffix"><input class="inp" id="fExp" inputmode="numeric"><span>₫</span></div></div>
+            <div class="field"><label for="fCur">Tài sản đầu tư đang có</label><div class="suffix"><input class="inp" id="fCur" inputmode="numeric"><span>₫</span></div><button type="button" class="link" id="fCurFromHold" hidden></button></div>
+            <div class="field"><label for="fMon">Góp mỗi tháng</label><div class="suffix"><input class="inp" id="fMon" inputmode="numeric"><span>₫</span></div></div>
+            <div class="fields2">
+              <div class="field"><label for="fStep">Tăng góp/năm</label><div class="suffix"><input class="inp" id="fStep" type="number" step="0.5" min="0" max="20"><span>%</span></div></div>
+              <div class="field"><label for="fInf">Lạm phát</label><div class="suffix"><input class="inp" id="fInf" type="number" step="0.1" min="0" max="15"><span>%</span></div></div>
+            </div>
+            <div class="field"><label for="fRet">Lợi nhuận kỳ vọng/năm</label><div class="suffix"><input class="inp" id="fRet" type="number" step="0.1" min="0" max="25"><span>%</span></div><button type="button" class="link" id="fRetHist" style="text-align:left"></button><small id="fRetNote"></small></div>
+          </form>
+          <div class="sim-out">
+            <div class="fi-hero">
+              <span class="label">Con số tự do tài chính</span>
+              <p class="big num" id="fiNum">–</p>
+              <p id="fiExplain"></p>
+            </div>
+            <div class="tiles" id="fireTiles"></div>
+            <div class="panel"><div class="legend" id="fireLegend"></div><div class="chart" id="fireChart"></div><p class="fine" id="fireNote" style="margin-top:10px"></p></div>
+            <ol class="milestones" id="milestones"></ol>
+          </div>
+        </div>
+
+        <section class="panel" id="splitPanel">
+          <div class="sec-head"><h2>Tháng này nạp vào đâu</h2><span class="muted" id="splitMonth" style="font-size:13px"></span></div>
+          <p class="fine" style="margin:-6px 0 14px">Chọn tỷ lệ mục tiêu và nhập giá trị bạn đang có ở từng nhóm. Khoản góp tháng này được chia vào nhóm đang thiếu so với mục tiêu, không cần bán gì.</p>
+          <div class="chips" id="splitModels" role="group" aria-label="Tỷ lệ mục tiêu" style="margin-bottom:14px"></div>
+          <div class="split-grid" id="splitGrid"></div>
+          <div class="split-foot">
+            <div class="muted" id="splitSummary" style="font-size:13.5px"></div>
+            <button type="button" class="btn gold" id="logBtn">Ghi nhận đã đầu tư tháng này</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="sec-head"><h2>Nhật ký kiên trì</h2></div>
+          <div class="streak-stats" id="streakStats" style="margin-bottom:18px"></div>
+          <div class="heat" id="heat" aria-label="Các tháng đã đầu tư"></div>
+          <p class="fine" style="margin-top:14px">Mỗi ô là một tháng. Ô sáng là tháng bạn đã ghi nhận khoản góp; ô viền vàng là tháng hiện tại.</p>
+        </section>
+
+        <section class="panel" id="transferPanel">
+          <div class="sec-head"><h2>Chuyển kế hoạch sang máy khác</h2></div>
+          <p class="fine" style="margin:-6px 0 16px">Kế hoạch, tài sản đang có và nhật ký được lưu ngay trong trình duyệt của máy này, không gửi đi đâu. Để dùng cùng dữ liệu trên Mac và điện thoại, sao chép mã ở máy này rồi dán vào máy kia.</p>
+          <div class="grid2">
+            <div class="field">
+              <label for="planOut">Mã kế hoạch của máy này</label>
+              <textarea class="inp code" id="planOut" rows="3" readonly spellcheck="false"></textarea>
+              <div class="cta"><button type="button" class="btn ghost sm" id="planCopy">Sao chép mã</button></div>
+              <small id="planCopyMsg" aria-live="polite"></small>
+            </div>
+            <div class="field">
+              <label for="planIn">Dán mã từ máy kia</label>
+              <textarea class="inp code" id="planIn" rows="3" placeholder="LK1.…" spellcheck="false" autocomplete="off"></textarea>
+              <div class="cta"><button type="button" class="btn ghost sm" id="planImport">Dùng mã này</button></div>
+              <small id="planImportMsg" aria-live="polite"></small>
+            </div>
+          </div>
+        </section>
+        <p class="fine">Công cụ tính toán dựa trên giả định bạn nhập và dữ liệu quá khứ, mang tính tham khảo và giáo dục, không phải tư vấn đầu tư cá nhân. Lãi Kép không phải tổ chức tư vấn được cấp phép.</p>
+      </section>
+
+      <footer class="foot">
+        <p class="fine">Dữ liệu giá từ Yahoo Finance, tự động cập nhật mỗi ngày làm việc. Thị trường Việt Nam có độ trễ theo nguồn. Thông tin trên Lãi Kép chỉ nhằm mục đích tham khảo và giáo dục tài chính, không phải lời khuyên mua bán chứng khoán. Đầu tư luôn có rủi ro mất vốn.</p>
+        <p class="fine" id="dataErrors"></p>
+      </footer>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Điều hướng">
+    <a href="#tong-quan" data-nav="tong-quan"><svg><use href="#i-home"/></svg>Tổng quan</a>
+    <a href="#thi-truong" data-nav="thi-truong"><svg><use href="#i-market"/></svg>Thị trường</a>
+    <a href="#danh-muc" data-nav="danh-muc"><svg><use href="#i-pie"/></svg>Danh mục</a>
+    <a href="#mo-phong" data-nav="mo-phong"><svg><use href="#i-sim"/></svg>Mô phỏng</a>
+    <a href="#ke-hoach" data-nav="ke-hoach"><svg><use href="#i-plan"/></svg>Kế hoạch</a>
+  </nav>
+</div>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <button type="button" class="sheet-close" data-close aria-label="Đóng">×</button>
+    <div>
+      <p class="eyebrow" id="shEyebrow"></p>
+      <h2 id="shTitle" style="margin-top:6px;padding-right:44px"></h2>
+    </div>
+    <div class="sh-price"><span class="p" id="shPrice"></span><span id="shChg"></span></div>
+    <div><div class="seg" id="shRange" role="group" aria-label="Khoảng thời gian"></div></div>
+    <div class="chart" id="shChart"></div>
+    <div class="statgrid" id="shStats"></div>
+    <div class="fi-hero" id="shDca" style="padding:18px"></div>
+    <button type="button" class="btn ghost" id="shSim">Mô phỏng chi tiết với mã này</button>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Lãi Kép — client
+   ============================================================ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NF = {};
+const nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("vi-VN", {minimumFractionDigits: d, maximumFractionDigits: d}));
+const fmt = (x, d = 0) => (x == null || !isFinite(x)) ? "—" : nf(d).format(x);
+const pctf = (x, d = 1) => (x == null || !isFinite(x)) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + nf(d).format(Math.abs(x)) + "%";
+const pctu = (x, d = 1) => (x == null || !isFinite(x)) ? "—" : (x < 0 ? "−" : "") + nf(d).format(Math.abs(x)) + "%";
+const vnd = x => fmt(Math.round(x)) + " ₫";
+function vndShort(x, unit = true) {
+  if (x == null || !isFinite(x)) return "—";
+  const a = Math.abs(x);
+  if (a >= 1e12) return fmt(x / 1e12, 2) + (unit ? " nghìn tỷ" : "");
+  if (a >= 1e9) return fmt(x / 1e9, a >= 1e11 ? 0 : a >= 1e10 ? 1 : 2) + " tỷ";
+  if (a >= 1e6) return fmt(x / 1e6, a >= 1e8 ? 0 : 1) + " triệu";
+  if (a >= 1e3) return fmt(x / 1e3, 0) + " nghìn";
+  return fmt(x, 0);
+}
+function vndAxis(x) {
+  const a = Math.abs(x);
+  if (a >= 1e9) return fmt(x / 1e9, a >= 1e10 ? 0 : 1) + " tỷ";
+  if (a >= 1e6) return fmt(x / 1e6, 0) + " tr";
+  return fmt(x, 0);
+}
+const parseMoney = s => { const n = Number(String(s).replace(/[^\d]/g, "")); return isFinite(n) ? n : 0; };
+const monthKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+const mLabel = m => { const [y, mo] = m.split("-"); return "T" + Number(mo) + "/" + y; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let UID = 0;
+
+/* ---------- static definitions ---------- */
+const GROUPS = {vn: "Việt Nam", global: "Cổ phiếu toàn cầu", bond: "Trái phiếu", alt: "Vàng & tài sản khác"};
+const BUCKETS = {
+  vn:    {sym: "E1VFVN30.VN", name: "Cổ phiếu Việt Nam", sub: "ETF VN30 · E1VFVN30", color: "var(--b-vn)"},
+  world: {sym: "VT",          name: "Cổ phiếu toàn cầu", sub: "Vanguard Total World · VT", color: "var(--b-world)"},
+  div:   {sym: "SCHD",        name: "Cổ tức Mỹ", sub: "Schwab Dividend · SCHD", color: "var(--b-div)"},
+  reit:  {sym: "VNQ",         name: "Bất động sản niêm yết", sub: "REIT Mỹ · VNQ", color: "var(--b-reit)"},
+  vnm:   {sym: "VNM.VN",      name: "Cổ phiếu cổ tức VN", sub: "Vinamilk · VNM", color: "var(--b-vnm)"},
+  bond:  {sym: "BND",         name: "Trái phiếu", sub: "Vanguard Total Bond · BND", color: "var(--b-bond)"},
+  gold:  {sym: "GLD",         name: "Vàng", sub: "SPDR Gold · GLD", color: "var(--b-gold)"},
+};
+const MODELS = [
+  {id: "than-trong", name: "Thận trọng", tag: "Ưu tiên giữ vốn, dao động thấp", w: {vn: 15, world: 15, bond: 50, gold: 20}, color: "var(--b-bond)"},
+  {id: "can-bang", name: "Cân bằng", tag: "Nửa tăng trưởng, nửa phòng thủ", w: {vn: 30, world: 30, bond: 30, gold: 10}, color: "var(--b-world)"},
+  {id: "tang-truong", name: "Tăng trưởng", tag: "Thời gian dài, chịu được sụt giảm sâu", w: {vn: 45, world: 40, bond: 10, gold: 5}, color: "var(--b-vn)"},
+  {id: "thu-nhap", name: "Dòng tiền thụ động", tag: "Ưu tiên cổ tức và tiền thuê", w: {div: 30, reit: 15, vnm: 20, bond: 30, gold: 5}, color: "var(--b-div)"},
+];
+const BOARD = ["^VNINDEX.VN", "E1VFVN30.VN", "FUEVFVND.VN", "FPT.VN", "VCB.VN", "VNM.VN", "HPG.VN", "VOO", "VT", "GLD", "BTC-USD"];
+
+/* ---------- state ---------- */
+const S = {data: null, bySym: {}, fx: new Map(), vndCache: {}, models: {}, filter: "all", sort: null,
+  sheet: {sym: null, range: "1y"}, simReady: false};
+const DEFAULT_PLAN = () => ({v: 1, updatedAt: 0, age: 30, expense: 20000000, current: 100000000, monthly: 5000000, step: 5, ret: null,
+  inflation: 3.5, swr: 4, model: "can-bang", custom: {vn: 30, world: 30, bond: 30, gold: 10}, holdings: {}, log: []});
+S.plan = DEFAULT_PLAN();
+
+/* ============================================================
+   data preparation
+   ============================================================ */
+function vndSeries(sym) {
+  if (S.vndCache[sym]) return S.vndCache[sym];
+  const a = S.bySym[sym];
+  const out = new Map();
+  if (a) for (const [m, v] of a.monthly) {
+    if (a.currency === "VND") out.set(m, v);
+    else { const fx = S.fx.get(m); if (fx) out.set(m, v * fx); }
+  }
+  return (S.vndCache[sym] = out);
+}
+function portfolioSeries(w) {
+  const parts = Object.entries(w).filter(([, p]) => p > 0).map(([id, p]) => ({s: vndSeries(BUCKETS[id].sym), p}));
+  if (!parts.length || parts.some(x => !x.s.size)) return new Map();
+  const tot = parts.reduce((a, b) => a + b.p, 0);
+  const months = [...parts[0].s.keys()].filter(m => parts.every(x => x.s.has(m))).sort();
+  const out = new Map();
+  if (!months.length) return out;
+  let v = 100; out.set(months[0], v);
+  for (let i = 1; i < months.length; i++) {
+    let g = 0;
+    for (const x of parts) g += (x.p / tot) * (x.s.get(months[i]) / x.s.get(months[i - 1]));
+    v *= g; out.set(months[i], v);
+  }
+  return out;
+}
+function seriesStats(series) {
+  const vals = [...series.values()], n = vals.length;
+  if (n < 13) return null;
+  const years = (n - 1) / 12;
+  const cagr = (Math.pow(vals[n - 1] / vals[0], 1 / years) - 1) * 100;
+  const rets = []; for (let i = 1; i < n; i++) rets.push(vals[i] / vals[i - 1] - 1);
+  const mu = rets.reduce((a, b) => a + b, 0) / rets.length;
+  const vol = Math.sqrt(rets.reduce((a, r) => a + (r - mu) ** 2, 0) / (rets.length - 1)) * Math.sqrt(12) * 100;
+  let peak = vals[0], mdd = 0; for (const v of vals) { peak = Math.max(peak, v); mdd = Math.min(mdd, v / peak - 1); }
+  let worst = Infinity, best = -Infinity;
+  for (let i = 12; i < n; i++) { const r = vals[i] / vals[i - 12] - 1; worst = Math.min(worst, r); best = Math.max(best, r); }
+  return {cagr, vol, mdd: mdd * 100, worst: worst * 100, best: best * 100, years, start: [...series.keys()][0]};
+}
+function sliceFrom(series, start) {
+  const out = new Map();
+  for (const [m, v] of series) if (m >= start) out.set(m, v);
+  return out;
+}
+function modelYield(w) {
+  let y = 0, tot = 0;
+  for (const [id, p] of Object.entries(w)) { if (!p) continue; tot += p; y += p * (S.bySym[BUCKETS[id].sym]?.divYield || 0); }
+  return tot ? y / tot : 0;
+}
+function prepare() {
+  const d = S.data;
+  S.bySym = Object.fromEntries(d.assets.map(a => [a.symbol, a]));
+  S.fx = new Map((d.macro.usdvnd?.monthly || []).map(([m, v]) => [m, v]));
+  S.vndCache = {};
+  // model portfolios on a common window
+  const raw = MODELS.map(m => [m.id, portfolioSeries(m.w)]);
+  const start = raw.reduce((s, [, ser]) => { const k = [...ser.keys()][0]; return k && k > s ? k : s; }, "0000-00");
+  S.modelStart = start;
+  for (const [id, ser] of raw) {
+    const s = sliceFrom(ser, start);
+    // rebase to 100
+    const first = [...s.values()][0]; const re = new Map(); for (const [m, v] of s) re.set(m, v / first * 100);
+    S.models[id] = {series: re, stats: seriesStats(re)};
+  }
+}
+
+/* ============================================================
+   calculations
+   ============================================================ */
+function dca(series, {amount, start, step = 0, sav = 0}) {
+  const months = [...series.keys()].filter(m => m >= start).sort();
+  let units = 0, inv = 0, bal = 0, under = 0, worst = 0;
+  const rs = sav / 100 / 12, rows = [], flows = [];
+  months.forEach((m, i) => {
+    const c = amount * Math.pow(1 + step / 100, Math.floor(i / 12));
+    const p = series.get(m);
+    units += c / p; inv += c; bal = bal * (1 + rs) + c;
+    const val = units * p;
+    if (val < inv) under++;
+    worst = Math.min(worst, val / inv - 1);
+    rows.push({m, inv, val, sav: bal}); flows.push(c);
+  });
+  const last = rows[rows.length - 1];
+  return {rows, months, inv: last?.inv || 0, val: last?.val || 0, sav: last?.sav || 0, under, worst: worst * 100,
+    irr: last ? irr(flows, last.val) : null};
+}
+function irr(flows, final) {
+  const n = flows.length;
+  const npv = r => { let s = 0; for (let i = 0; i < n; i++) s -= flows[i] / Math.pow(1 + r, i); return s + final / Math.pow(1 + r, n - 1); };
+  let lo = -0.2, hi = 0.2;
+  if (npv(lo) * npv(hi) > 0) return null;
+  for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (npv(mid) > 0) lo = mid; else hi = mid; }
+  return (Math.pow(1 + (lo + hi) / 2, 12) - 1) * 100;
+}
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(rnd) { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+function fireCalc(p, vol) {
+  const fi = p.expense * 12 / (p.swr / 100);
+  const gReal = (1 + p.ret / 100) / (1 + p.inflation / 100) - 1;
+  const cReal = (1 + p.step / 100) / (1 + p.inflation / 100) - 1;
+  const H = Math.max(12, Math.min(60, 95 - p.age) * 12);
+  const gm = Math.pow(1 + gReal, 1 / 12) - 1;
+  const det = (monthly) => {
+    let v = p.current, path = [v], hit = v >= fi ? 0 : null;
+    for (let t = 1; t <= H; t++) {
+      const c = monthly * Math.pow(1 + cReal, Math.floor((t - 1) / 12));
+      v = v * (1 + gm) + c; if (t % 12 === 0) path.push(v);
+      if (hit == null && v >= fi) hit = t;
+    }
+    return {path, hit};
+  };
+  const base = det(p.monthly);
+  const more = det(p.monthly + 1000000);
+  // Monte Carlo on real log-returns
+  const N = 700, s = Math.max(0.01, vol / 100) / Math.sqrt(12), mu = Math.log(1 + gReal) / 12;
+  const rnd = mulberry(20261128);
+  const years = H / 12, at = Array.from({length: years + 1}, () => new Float64Array(N));
+  const hits = new Float64Array(N);
+  for (let k = 0; k < N; k++) {
+    let v = p.current, hit = v >= fi ? 0 : Infinity; at[0][k] = v;
+    for (let t = 1; t <= H; t++) {
+      const c = p.monthly * Math.pow(1 + cReal, Math.floor((t - 1) / 12));
+      v = v * Math.exp(mu + s * gauss(rnd)) + c;
+      if (t % 12 === 0) at[t / 12][k] = v;
+      if (hit === Infinity && v >= fi) hit = t;
+    }
+    hits[k] = hit;
+  }
+  const q = (arr, pr) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(pr * (a.length - 1)))]; };
+  const band = at.map(a => ({p10: q(a, .1), p50: q(a, .5), p90: q(a, .9)}));
+  const medHit = q(hits, .5), p80Hit = q(hits, .8);
+  return {fi, base, more, band, medHit, p80Hit, H, gReal: gReal * 100};
+}
+function splitMoney(weights, holdings, amount) {
+  const ids = Object.keys(weights).filter(id => weights[id] > 0);
+  const totW = ids.reduce((a, id) => a + weights[id], 0) || 1;
+  const cur = ids.reduce((a, id) => a + (holdings[id] || 0), 0);
+  const T = cur + amount;
+  const short = {}; let sumShort = 0;
+  for (const id of ids) { short[id] = Math.max(0, weights[id] / totW * T - (holdings[id] || 0)); sumShort += short[id]; }
+  const out = {};
+  if (sumShort <= amount + 1e-6) {
+    const rest = amount - sumShort;
+    for (const id of ids) out[id] = short[id] + rest * weights[id] / totW;
+  } else {
+    for (const id of ids) out[id] = amount * short[id] / sumShort;
+  }
+  // round to 10.000 ₫ and push the rounding remainder into the largest slice
+  let used = 0, maxId = ids[0];
+  for (const id of ids) { out[id] = Math.floor(out[id] / 10000) * 10000; used += out[id]; if (out[id] > (out[maxId] || 0)) maxId = id; }
+  if (maxId) out[maxId] += amount - used;
+  return out;
+}
+
+/* ============================================================
+   charts (hand-drawn SVG, theme tokens)
+   ============================================================ */
+function niceTicks(lo, hi, count = 5) {
+  if (!(hi > lo)) { const pad = Math.abs(lo) * 0.1 || 1; lo -= pad; hi += pad; }
+  const step0 = (hi - lo) / count, mag = Math.pow(10, Math.floor(Math.log10(step0))), nrm = step0 / mag;
+  const step = (nrm < 1.5 ? 1 : nrm < 3 ? 2 : nrm < 7 ? 5 : 10) * mag;
+  const t = []; for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + step / 2; v += step) t.push(+v.toFixed(10));
+  return t;
+}
+function drawChart(el, cfg) {
+  el._cfg = cfg;
+  if (!el._ro && "ResizeObserver" in window) {
+    el._ro = new ResizeObserver(() => { if (el.clientWidth && el._w !== el.clientWidth) drawChart(el, el._cfg); });
+    el._ro.observe(el);
+  }
+  const W = el.clientWidth; if (!W) return; el._w = W;
+  const H = cfg.height || (W < 500 ? 230 : 290);
+  const padL = cfg.padL ?? (W < 500 ? 48 : 60), padR = 14, padT = 12, padB = 28;
+  const n = cfg.labels.length;
+  let lo = Infinity, hi = -Infinity;
+  const take = v => { if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } };
+  cfg.series.forEach(s => s.values.forEach(take));
+  if (cfg.band) { cfg.band.lo.forEach(take); cfg.band.hi.forEach(take); }
+  (cfg.hlines || []).forEach(h => take(h.value));
+  if (cfg.zero) lo = Math.min(0, lo);
+  const ticks = niceTicks(lo, hi, W < 500 ? 4 : 5); lo = ticks[0]; hi = ticks[ticks.length - 1];
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const x = i => padL + (n <= 1 ? iw / 2 : i * iw / (n - 1));
+  const y = v => padT + (hi - v) * ih / ((hi - lo) || 1);
+  const yf = cfg.yFmt || (v => fmt(v));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(cfg.aria || "Biểu đồ")}"><defs>`;
+  cfg.series.forEach((s, k) => { if (s.area) svg += `<linearGradient id="g${el.id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${s.color};stop-opacity:.30"/><stop offset="1" style="stop-color:${s.color};stop-opacity:0"/></linearGradient>`; });
+  svg += `</defs>`;
+  ticks.forEach(t => { svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}"/><text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end">${esc(yf(t))}</text>`; });
+  // x ticks
+  let xt = cfg.xTicks;
+  if (!xt) {
+    xt = []; const maxT = Math.max(2, Math.floor(iw / 74));
+    const cand = []; for (let i = 0; i < n; i++) if (cfg.isTick ? cfg.isTick(i) : true) cand.push(i);
+    const every = Math.ceil(cand.length / maxT); cand.forEach((i, k) => { if (k % every === 0) xt.push(i); });
+  }
+  xt.forEach(i => { svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 && n > 1 && !cfg.xTicks ? "start" : "middle"}">${esc(cfg.xFmt ? cfg.xFmt(cfg.labels[i], i) : cfg.labels[i])}</text>`; });
+  if (cfg.band) {
+    let d = ""; cfg.band.hi.forEach((v, i) => d += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1));
+    for (let i = cfg.band.lo.length - 1; i >= 0; i--) d += "L" + x(i).toFixed(1) + " " + y(cfg.band.lo[i]).toFixed(1);
+    svg += `<path d="${d}Z" style="fill:${cfg.band.color};opacity:.16"/>`;
+  }
+  (cfg.hlines || []).forEach(h => { svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(h.value)}" y2="${y(h.value)}" style="stroke:${h.color}" stroke-dasharray="5 5" stroke-width="1.2"/><text x="${W - padR}" y="${y(h.value) - 6}" text-anchor="end" style="fill:${h.color}">${esc(h.label)}</text>`; });
+  cfg.series.forEach((s, k) => {
+    let d = "", started = false, firstI = 0, lastI = 0;
+    s.values.forEach((v, i) => { if (v == null || !isFinite(v)) return; d += (started ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); if (!started) firstI = i; started = true; lastI = i; });
+    if (!started) return;
+    if (s.area) svg += `<path d="${d}L${x(lastI).toFixed(1)} ${y(Math.max(lo, 0 > lo ? 0 : lo))}L${x(firstI).toFixed(1)} ${y(Math.max(lo, 0 > lo ? 0 : lo))}Z" fill="url(#g${el.id}${k})"/>`;
+    svg += `<path d="${d}" fill="none" style="stroke:${s.color}" stroke-width="${s.width || 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (s.end) svg += `<circle cx="${x(lastI)}" cy="${y(s.values[lastI])}" r="4.5" style="fill:${s.color};stroke:var(--lacquer)" stroke-width="2"/>`;
+    if (cfg.dots) s.values.forEach((v, i) => { if (v != null) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" style="fill:${s.color}"/>`; });
+  });
+  svg += `<line class="xh" x1="0" x2="0" y1="${padT}" y2="${padT + ih}" style="stroke:var(--egg-2)" stroke-width="1" opacity="0"/>`;
+  cfg.series.forEach((s, k) => { svg += `<circle class="hd" data-k="${k}" r="4" style="fill:${s.color};stroke:var(--lacquer)" stroke-width="2" opacity="0"/>`; });
+  svg += `<rect x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent" class="hit"/></svg><div class="tip" hidden></div>`;
+  el.innerHTML = svg;
+  const sv = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = sv.querySelector(".xh"), dots = sv.querySelectorAll(".hd");
+  const show = ev => {
+    const r = sv.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+    const i = clamp(Math.round((px - padL) / iw * (n - 1)), 0, n - 1);
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", ".35");
+    dots.forEach(c => { const v = cfg.series[c.dataset.k].values[i]; if (v == null) { c.setAttribute("opacity", "0"); return; } c.setAttribute("cx", x(i)); c.setAttribute("cy", y(v)); c.setAttribute("opacity", "1"); });
+    tip.replaceChildren();
+    const t = document.createElement("div"); t.className = "t"; t.textContent = cfg.tipTitle ? cfg.tipTitle(cfg.labels[i], i) : cfg.labels[i]; tip.append(t);
+    const rows = cfg.tip ? cfg.tip(i) : cfg.series.map(s => [s.name, s.values[i] == null ? "—" : yf(s.values[i]), s.color]);
+    rows.forEach(([name, val, color]) => { const rr = document.createElement("div"); rr.className = "r"; const a = document.createElement("span"); if (color) { const ii = document.createElement("i"); ii.style.background = color; a.append(ii); } a.append(document.createTextNode(name)); const b = document.createElement("b"); b.textContent = val; rr.append(a, b); tip.append(rr); });
+    tip.hidden = false;
+    const tw = tip.offsetWidth, cx = x(i) * (r.width / W);
+    tip.style.left = clamp(cx > r.width / 2 ? cx - tw - 14 : cx + 14, 0, Math.max(0, r.width - tw)) + "px";
+  };
+  const hide = () => { tip.hidden = true; xh.setAttribute("opacity", "0"); dots.forEach(c => c.setAttribute("opacity", "0")); };
+  sv.addEventListener("pointermove", show); sv.addEventListener("pointerdown", show); sv.addEventListener("pointerleave", hide);
+}
+function sparkSVG(vals, color) {
+  if (!vals || vals.length < 2) return "";
+  const w = 112, h = 32, n = vals.length; let lo = Math.min(...vals), hi = Math.max(...vals);
+  const sx = i => 1 + i * (w - 6) / (n - 1), sy = v => h - 3 - (v - lo) / ((hi - lo) || 1) * (h - 6);
+  let d = ""; vals.forEach((v, i) => d += (i ? "L" : "M") + sx(i).toFixed(1) + " " + sy(v).toFixed(1));
+  const id = "sp" + (++UID);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.28"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs><path d="${d}L${sx(n - 1).toFixed(1)} ${h}L${sx(0)} ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" style="stroke:${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function donutSVG(w, size = 96) {
+  const entries = Object.entries(w).filter(([, p]) => p > 0), tot = entries.reduce((a, [, p]) => a + p, 0) || 1;
+  const R = size / 2 - 7, C = 2 * Math.PI * R; let off = 0, out = "";
+  entries.forEach(([id, p]) => { const len = p / tot * C; out += `<circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" style="stroke:${BUCKETS[id].color}" stroke-width="12" stroke-dasharray="${Math.max(0, len - 2.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`; off += len; });
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${out}</svg>`;
+}
+
+/* ============================================================
+   helpers for assets
+   ============================================================ */
+function priceFmt(a, p = a.price) {
+  if (a.kind === "index") return fmt(p, 2);
+  if (a.currency === "VND") return fmt(p, 0);
+  return fmt(p, p >= 1000 ? 0 : 2);
+}
+function cur(a) { return a.kind === "index" ? "điểm" : a.currency === "VND" ? "₫" : "USD"; }
+function chgClass(x, a) {
+  if (x == null) return "";
+  if (Math.abs(x) < 0.005) return "ref";
+  if (a && a.group === "vn" && a.kind !== "index") { if (x >= 6.7) return "ceil"; if (x <= -6.7) return "floor"; }
+  return x > 0 ? "up" : "down";
+}
+function trendChip(a) {
+  if (a.trend10m == null) return `<span class="chip neutral">Chưa đủ dữ liệu</span>`;
+  const up = a.trend10m > 0, d200 = a.above200d;
+  if (up && d200 !== false) return `<span class="chip up">Xu hướng tăng</span>`;
+  if (!up && d200 !== true) return `<span class="chip down">Xu hướng giảm</span>`;
+  return `<span class="chip ref">Đi ngang</span>`;
+}
+function dailySpark(a) {
+  const d = a.daily.slice(-252); const step = Math.max(1, Math.floor(d.length / 60));
+  const v = d.filter((_, i) => i % step === 0 || i === d.length - 1).map(r => r[1]);
+  return v;
+}
+const updText = () => {
+  const g = new Date(S.data.generatedAt);
+  return g.toLocaleString("vi-VN", {hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric"});
+};
+
+/* ============================================================
+   render: overview
+   ============================================================ */
+function thermoLabel(s) {
+  if (s < 25) return ["Sợ hãi tột độ", "var(--cold)", "Thị trường đang rất lạnh. Với người góp đều mỗi tháng, giá thấp nghĩa là cùng số tiền mua được nhiều đơn vị hơn. Giữ nguyên lịch nạp tiền và đừng bán trong hoảng loạn."];
+  if (s < 45) return ["Sợ hãi", "var(--cold)", "Tâm lý thận trọng chiếm ưu thế. Lịch sử cho thấy những giai đoạn này thường là lúc khoản góp định kỳ mua được giá tốt. Cứ theo kế hoạch."];
+  if (s <= 55) return ["Trung lập", "var(--gold)", "Không có tín hiệu cực đoan. Cứ góp theo kế hoạch hằng tháng và kiểm tra tỷ trọng các nhóm tài sản."];
+  if (s <= 75) return ["Tham lam", "var(--hot)", "Thị trường đang ấm lên. Giữ số tiền góp cố định, tránh dồn thêm vì sợ lỡ cơ hội, và ưu tiên nạp vào nhóm đang thấp hơn tỷ trọng."];
+  return ["Tham lam tột độ", "var(--hot)", "Thị trường đang rất nóng. Đây là lúc dễ mua đuổi nhất. Góp đúng số tiền đã định và cân lại danh mục nếu cổ phiếu đã vượt xa tỷ trọng mục tiêu."];
+}
+function drawGauge(score) {
+  const svg = $("#gauge"), cx = 160, cy = 168, R = 128;
+  const pt = (v, r) => { const a = Math.PI * (1 - v / 100); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
+  let ticks = "";
+  for (let v = 0; v <= 100; v += 5) {
+    const major = v % 25 === 0, [x1, y1] = pt(v, R + 14), [x2, y2] = pt(v, R + (major ? 24 : 19));
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:${major ? "var(--gold)" : "var(--line)"}" stroke-width="${major ? 2 : 1.2}" stroke-linecap="round"/>`;
+  }
+  const [lx, ly] = pt(0, R), [rx, ry] = pt(100, R);
+  const arc = `M${lx} ${ly} A${R} ${R} 0 0 1 ${rx} ${ry}`;
+  const [nx, ny] = pt(0, R - 30);
+  svg.innerHTML = `<defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--cold)"/><stop offset=".5" style="stop-color:var(--gold)"/><stop offset="1" style="stop-color:var(--hot)"/></linearGradient>
+    <radialGradient id="hub"><stop offset="0" style="stop-color:var(--gold-hi)"/><stop offset="1" style="stop-color:var(--gold-lo)"/></radialGradient></defs>
+    <path d="${arc}" fill="none" style="stroke:var(--line-soft)" stroke-width="20" stroke-linecap="round"/>
+    <path d="${arc}" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round" opacity=".95"/>
+    ${ticks}
+    <text x="${lx - 4}" y="${ly + 24}" text-anchor="start" style="fill:var(--cold);font:600 11px var(--f-body)">Sợ hãi</text>
+    <text x="${rx + 4}" y="${ry + 24}" text-anchor="end" style="fill:var(--hot);font:600 11px var(--f-body)">Tham lam</text>
+    <g class="needle" style="transform:rotate(0deg)"><path d="M${cx} ${cy - 5} L${nx} ${ny} L${cx} ${cy + 5} Z" style="fill:var(--egg)"/></g>
+    <circle cx="${cx}" cy="${cy}" r="11" fill="url(#hub)"/><circle cx="${cx}" cy="${cy}" r="4" style="fill:var(--lacquer)"/>`;
+  const needle = svg.querySelector(".needle");
+  requestAnimationFrame(() => requestAnimationFrame(() => { needle.style.transform = `rotate(${score * 1.8}deg)`; }));
+}
+function drawLeaf() {
+  const c = $("#leaf"); if (!c) return;
+  const r = c.getBoundingClientRect(); if (!r.width) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  const rnd = mulberry(1946);
+  const flake = (x, y, s, alpha, gold) => {
+    const k = 4 + Math.floor(rnd() * 3);
+    g.save(); g.translate(x, y); g.rotate(rnd() * Math.PI); g.beginPath();
+    for (let j = 0; j < k; j++) { const a = j / k * Math.PI * 2 + rnd() * .7, rr = s * (.5 + rnd() * .65); j ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    g.closePath();
+    if (gold) { const gr = g.createLinearGradient(-s, -s, s, s); gr.addColorStop(0, "#F7DD9C"); gr.addColorStop(.45, "#D9AE5C"); gr.addColorStop(1, "#7A5A2A"); g.fillStyle = gr; }
+    else g.fillStyle = "#EFE3CC";
+    g.globalAlpha = alpha; g.fill(); g.restore();
+  };
+  const count = Math.round(clamp(r.width * r.height / 2600, 80, 260));
+  for (let i = 0; i < count; i++) {
+    const x = r.width * (1 - Math.pow(rnd(), 1.7) * .95), y = r.height * Math.pow(rnd(), 1.5);
+    const s = 1.5 + Math.pow(rnd(), 3.2) * 24;
+    const fade = (x / r.width) * (1 - y / r.height * .7);
+    flake(x, y, s, (.06 + rnd() * .38) * fade, true);
+  }
+  // eggshell inlay chips (cẩn trứng), lower left
+  for (let i = 0; i < 46; i++) {
+    const x = r.width * Math.pow(rnd(), 1.4) * .5, y = r.height * (1 - Math.pow(rnd(), 1.6) * .35);
+    flake(x, y, 1 + rnd() * 5, .05 + rnd() * .12, false);
+  }
+}
+function renderOverview() {
+  const d = S.data, th = d.thermometer;
+  $("#updHero").textContent = "cập nhật " + updText();
+  const [lab, col, msg] = thermoLabel(th.score);
+  $("#thermoScore").textContent = th.score;
+  $("#thermoLabel").textContent = lab; $("#thermoLabel").style.color = col;
+  $("#thermoMsg").textContent = msg;
+  drawGauge(th.score);
+  $("#thermoParts").innerHTML = th.parts.map(p => `<li><span class="t">${esc(p.label)}<small>${esc(p.detail)}</small></span><span class="bar"><i style="width:${clamp(p.score, 2, 100)}%;background-position:-${0}px 0"></i></span><span class="num" style="text-align:right">${p.score}</span></li>`).join("") +
+    `<li style="grid-template-columns:1fr"><span class="fine">Mỗi chỉ báo quy về thang 0–100 rồi lấy trung bình. 0 là sợ hãi tột độ, 100 là tham lam tột độ. Đây là cách mô tả tâm lý thị trường, không dự báo giá.</span></li>`;
+  // hero story
+  const stories = [];
+  const e1 = vndSeries("E1VFVN30.VN");
+  if (e1.size) { const st = [...e1.keys()].find(m => m >= "2015-01") || [...e1.keys()][0]; const r = dca(e1, {amount: 5e6, start: st}); stories.push({what: `<b>5 triệu/tháng</b> vào ETF VN30 từ ${mLabel(st)}`, val: vndShort(r.val), sub: `Đã góp ${vndShort(r.inv)} · lãi ${pctf((r.val / r.inv - 1) * 100, 0)} · ${pctf(r.irr)}/năm`}); }
+  const voo = vndSeries("VOO");
+  if (voo.size) { const st = [...voo.keys()].find(m => m >= "2015-01"); const r = dca(voo, {amount: 5e6, start: st}); stories.push({what: `<b>5 triệu/tháng</b> vào S&amp;P 500 (VOO) từ ${mLabel(st)}`, val: vndShort(r.val), sub: `Đã góp ${vndShort(r.inv)} · lãi ${pctf((r.val / r.inv - 1) * 100, 0)} · ${pctf(r.irr)}/năm, tính bằng VND`}); }
+  $("#heroStory").innerHTML = stories.map(s => `<div class="story-row"><span class="what">${s.what}</span><span class="val">${esc(s.val)}</span><span class="sub">${esc(s.sub)}</span></div>`).join("");
+  // board
+  const cells = BOARD.map(sym => S.bySym[sym]).filter(Boolean).map(a => `<button type="button" class="tick" data-sym="${esc(a.symbol)}"><span class="s">${esc(a.label)}</span><span class="p ${chgClass(a.chg1d, a)}">${priceFmt(a)}</span><span class="c ${chgClass(a.chg1d, a)}">${pctf(a.chg1d, 2)}</span></button>`);
+  const fx = d.macro.usdvnd, y10 = d.macro.y10y;
+  if (fx) { const ch = (fx.value / fx.prev - 1) * 100; cells.push(`<div class="tick"><span class="s">USD/VND</span><span class="p ${chgClass(ch)}">${fmt(fx.value, 0)}</span><span class="c ${chgClass(ch)}">${pctf(ch, 2)}</span></div>`); }
+  if (y10) { const ch = y10.value - y10.prev; cells.push(`<div class="tick"><span class="s">Lợi suất 10N Mỹ</span><span class="p">${fmt(y10.value, 2)}%</span><span class="c ${chgClass(ch)}">${(ch >= 0 ? "+" : "−") + fmt(Math.abs(ch), 2)} điểm</span></div>`); }
+  $("#board").innerHTML = cells.join("");
+  // notes
+  $("#notes").innerHTML = d.notes.map(n => `<li><span>${esc(n)}</span></li>`).join("");
+  // buy now
+  const rows = ["E1VFVN30.VN", "FUEVFVND.VN", "VNM.VN", "VT", "GLD", "BND"].map(sym => S.bySym[sym]).filter(a => a && !a.quoteOnly).map(a => {
+    const fxNow = a.currency === "VND" ? 1 : (d.macro.usdvnd?.value || 0);
+    // quoted (unadjusted) month-end closes of the last 12 full months, in VND
+    const me = new Map(); for (const [day, c] of a.daily) me.set(day.slice(0, 7), c);
+    const months = [...me.keys()].sort().slice(-13, -1);
+    const vals = months.map(m => me.get(m) * (a.currency === "VND" ? 1 : (S.fx.get(m) || fxNow)));
+    const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
+    const pNow = a.price * fxNow; const diff = avg ? (pNow / avg - 1) * 100 : null;
+    const units = 1e6 / pNow;
+    return `<tr><td><b>${esc(a.label)}</b><small>${esc(a.name)}</small></td><td>${pNow < 1e6 ? fmt(pNow) : vndShort(pNow)}</td><td class="${diff == null ? "" : diff <= 0 ? "up" : "down"}">${diff == null ? "—" : (diff <= 0 ? "rẻ hơn " : "đắt hơn ") + fmt(Math.abs(diff), 1) + "%"}</td><td><b>${fmt(units, units < 10 ? 3 : 1)}</b></td></tr>`;
+  }).join("");
+  $("#buyNow").innerHTML = `<div style="overflow-x:auto"><table class="buy-table"><thead><tr><th>Mã</th><th>Giá (₫)</th><th>So với TB 12 tháng</th><th>Số đơn vị</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  // models mini
+  $("#modelsMini").innerHTML = MODELS.map(m => modelCard(m, true)).join("");
+  requestAnimationFrame(drawLeaf);
+}
+function modelCard(m, mini) {
+  const st = S.models[m.id]?.stats;
+  const ser = S.models[m.id]?.series;
+  const d5 = ser && ser.size ? dca(ser, {amount: 5e6, start: [...ser.keys()][0]}) : null;
+  const list = Object.entries(m.w).filter(([, p]) => p > 0).map(([id, p]) => `<li><i style="background:${BUCKETS[id].color}"></i><span>${esc(BUCKETS[id].name)}</span><span class="num">${p}%</span></li>`).join("");
+  const kv = st ? `<dl class="kv"><div><dt>Tăng trưởng kép/năm</dt><dd>${pctu(st.cagr)}</dd></div>${mini ? "" : `<div><dt>Biến động/năm</dt><dd>${pctu(st.vol)}</dd></div>`}<div><dt>Sụt giảm sâu nhất</dt><dd class="down">${pctu(st.mdd, 0)}</dd></div>${mini ? "" : `<div><dt>12 tháng tệ nhất</dt><dd class="down">${pctf(st.worst, 0)}</dd></div><div><dt>12 tháng tốt nhất</dt><dd class="up">${pctf(st.best, 0)}</dd></div><div><dt>Cổ tức ước tính/năm</dt><dd>${pctu(modelYield(m.w))}</dd></div>${d5 ? `<div><dt>5 tr/tháng từ ${mLabel(st.start)}</dt><dd style="color:var(--gold-hi)">${vndShort(d5.val)}</dd></div>` : ""}`}</dl>` : `<p class="fine">Chưa đủ dữ liệu.</p>`;
+  return `<article class="model"><div class="model-top">${donutSVG(m.w, mini ? 72 : 92)}<div><h3>${esc(m.name)}</h3><p class="tag">${esc(m.tag)}</p></div></div><ul class="wlist">${list}</ul>${kv}${mini ? "" : `<div class="actions"><button type="button" class="btn gold sm" data-use-model="${m.id}">Dùng cho kế hoạch</button><button type="button" class="btn ghost sm" data-sim-model="${m.id}">Mô phỏng DCA</button></div>`}</article>`;
+}
+
+/* ============================================================
+   render: market
+   ============================================================ */
+const COLS = [
+  {k: "chg1d", t: "1 ngày", f: (a) => `<span class="${chgClass(a.chg1d, a)}">${pctf(a.chg1d, 2)}</span>`},
+  {k: "chg1y", t: "1 năm", f: (a) => `<span class="${chgClass(a.chg1y)}">${pctf(a.chg1y)}</span>`},
+  {k: "cagr10", t: "CAGR 10 năm", f: (a) => a.cagr10 != null ? pctu(a.cagr10) : `<span class="muted" title="CAGR 5 năm">${a.cagr5 != null ? pctu(a.cagr5) + "⁵" : "—"}</span>`},
+  {k: "vol", t: "Biến động", f: a => pctu(a.vol, 0)},
+  {k: "mdd", t: "Sụt sâu nhất", f: a => `<span class="down">${pctu(a.mdd, 0)}</span>`},
+  {k: "divYield", t: "Cổ tức", f: a => a.divYield ? pctu(a.divYield) : "—"},
+];
+function renderMarket() {
+  const d = S.data;
+  $("#mktEyebrow").textContent = `${d.assets.length} tài sản · cập nhật ${updText()}`;
+  let list = d.assets.filter(a => S.filter === "all" || a.group === S.filter);
+  const head = `<div class="mrow head"><span>Mã</span><span class="wide">1 năm qua</span><span>Giá</span>${COLS.map(c => `<span class="wide"><button type="button" data-sort="${c.k}" ${S.sort?.k === c.k ? `aria-sort="${S.sort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.t}${S.sort?.k === c.k ? (S.sort.dir > 0 ? " ↑" : " ↓") : ""}</button></span>`).join("")}<span class="wide">Xu hướng</span></div>`;
+  const row = a => {
+    const sp = dailySpark(a), color = (sp[sp.length - 1] >= sp[0]) ? "var(--up)" : "var(--down)";
+    const spark = a.quoteOnly ? `<span class="fine">chỉ có giá hiện tại</span>` : sparkSVG(sp, color);
+    return `<button type="button" class="mrow" data-sym="${esc(a.symbol)}"><span class="who"><b>${esc(a.label)}${a.stale ? '<span class="stale">dữ liệu cũ</span>' : ""}</b><span>${esc(a.name)}</span></span><span>${spark}</span><span class="num pc"><span>${priceFmt(a)} <small class="muted">${cur(a)}</small></span><span class="mob-chg ${chgClass(a.chg1d, a)}" style="font-size:12px">${pctf(a.chg1d, 2)}</span></span>${COLS.map(c => `<span class="num wide">${c.k === "chg1d" || !a.quoteOnly ? c.f(a) : "—"}</span>`).join("")}<span class="wide">${a.quoteOnly ? `<span class="chip neutral">Chỉ số tham chiếu</span>` : trendChip(a)}</span></button>`;
+  };
+  let body = "";
+  if (S.sort) {
+    list = [...list].sort((a, b) => ((a[S.sort.k] ?? -1e9) - (b[S.sort.k] ?? -1e9)) * S.sort.dir);
+    body = list.map(row).join("");
+  } else {
+    for (const g of Object.keys(GROUPS)) {
+      const items = list.filter(a => a.group === g); if (!items.length) continue;
+      body += `<div class="group-label">${esc(GROUPS[g])}</div>` + items.map(row).join("");
+    }
+  }
+  $("#mktTable").innerHTML = head + body;
+  // hide the duplicated mobile change on wide screens
+  const wide = matchMedia("(min-width:701px)").matches;
+  $$(".mob-chg").forEach(el => el.hidden = wide);
+  renderCurve(); renderFx();
+}
+function renderCurve() {
+  const m = S.data.macro, keys = [["y3m", "3 tháng"], ["y5y", "5 năm"], ["y10y", "10 năm"], ["y30y", "30 năm"]].filter(([k]) => m[k]);
+  if (!keys.length) return;
+  const now = keys.map(([k]) => m[k].value);
+  const ago = keys.map(([k]) => { const s = m[k].monthly; return s.length > 13 ? s[s.length - 13][1] : null; });
+  $("#curveLegend").innerHTML = `<span><i style="background:var(--gold)"></i>Hiện tại</span><span><i class="dash" style="color:var(--muted);background:var(--muted)"></i>1 năm trước</span>`;
+  drawChart($("#curveChart"), {labels: keys.map(k => k[1]), xTicks: keys.map((_, i) => i), dots: true, height: 230, padL: 44, aria: "Đường cong lợi suất",
+    series: [{name: "Hiện tại", values: now, color: "var(--gold)", width: 2.5}, {name: "1 năm trước", values: ago, color: "var(--muted)", dash: true}],
+    yFmt: v => fmt(v, 1) + "%", tip: i => [["Hiện tại", fmt(now[i], 2) + "%", "var(--gold)"], ["1 năm trước", ago[i] == null ? "—" : fmt(ago[i], 2) + "%", "var(--muted)"]]});
+  const spread = m.y10y && m.y3m ? m.y10y.value - m.y3m.value : null;
+  $("#curveNote").textContent = spread == null ? "" : `Chênh lệch 10 năm − 3 tháng: ${spread >= 0 ? "+" : "−"}${fmt(Math.abs(spread), 2)} điểm %. Khi lợi suất ngắn hạn cao hơn dài hạn (đường cong đảo ngược), thị trường thường lo ngại suy thoái. Lợi suất trái phiếu cao cũng có nghĩa là trái phiếu mua mới đang trả lãi tốt hơn.`;
+}
+function renderFx() {
+  const s = S.data.macro.usdvnd; if (!s) return;
+  const rows = s.monthly.slice(-120);
+  $("#fxLegend").innerHTML = `<span><i style="background:var(--gold)"></i>USD/VND cuối tháng</span><span class="muted">10 năm: ${pctf((rows[rows.length - 1][1] / rows[0][1] - 1) * 100)}</span>`;
+  drawChart($("#fxChart"), {labels: rows.map(r => r[0]), series: [{name: "USD/VND", values: rows.map(r => r[1]), color: "var(--gold)", area: true, end: true}], height: 230,
+    isTick: i => rows[i][0].endsWith("-01"), xFmt: l => l.slice(0, 4), yFmt: v => fmt(v / 1000, 1) + "k", tipTitle: l => mLabel(l), tip: i => [["USD/VND", fmt(rows[i][1], 0), "var(--gold)"]], aria: "Tỷ giá USD/VND"});
+}
+
+/* ============================================================
+   asset sheet
+   ============================================================ */
+function openAsset(sym) {
+  const a = S.bySym[sym]; if (!a) return;
+  S.sheet.sym = sym; S.sheet.range = "1y";
+  $("#shEyebrow").textContent = `${a.label} · ${a.exchange || ""} · ${GROUPS[a.group]}`;
+  $("#shTitle").textContent = a.name;
+  $("#shPrice").textContent = priceFmt(a) + " " + cur(a);
+  $("#shChg").innerHTML = `<span class="chip ${chgClass(a.chg1d, a) || "neutral"}">${pctf(a.chg1d, 2)} hôm nay</span>`;
+  if (a.quoteOnly) {
+    $("#shRange").innerHTML = "";
+    $("#shChart").innerHTML = `<p class="fine">Nguồn dữ liệu chỉ cung cấp giá hiện tại của ${esc(a.label)}, không có lịch sử giá. Để xem diễn biến dài hạn của thị trường Việt Nam, hãy mở ETF VN30 (E1VFVN30), quỹ mô phỏng 30 cổ phiếu lớn nhất sàn HOSE.</p><button type="button" class="btn ghost sm" data-sym="E1VFVN30.VN" style="margin-top:12px">Mở E1VFVN30</button>`;
+    $("#shStats").innerHTML = [["Phiên trước", priceFmt(a, a.prev)], ["Cao nhất 52 tuần", priceFmt(a, a.hi52)], ["Thấp nhất 52 tuần", priceFmt(a, a.lo52)]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+    $("#shDca").hidden = true; $("#shSim").hidden = true;
+    $("#sheet").hidden = false; document.documentElement.style.overflow = "hidden";
+    $(".sheet-close").focus({preventScroll: true});
+    return;
+  }
+  $("#shSim").hidden = false;
+  const ranges = [["1y", "1 năm"], ["5y", "5 năm"], ["10y", "10 năm"], ["max", "Tối đa"]];
+  $("#shRange").innerHTML = ranges.map(([k, t]) => `<button type="button" data-r="${k}" aria-pressed="${k === "1y"}">${t}</button>`).join("");
+  const stats = [["Từ đầu năm", pctf(a.chgYtd), chgClass(a.chgYtd)], ["1 năm", pctf(a.chg1y), chgClass(a.chg1y)], ["CAGR 5 năm", pctu(a.cagr5), ""], ["CAGR 10 năm", pctu(a.cagr10), ""],
+    ["Biến động/năm", pctu(a.vol, 0), ""], ["Sụt giảm sâu nhất", pctu(a.mdd, 0), "down"], ["Cách đỉnh lịch sử", pctu(a.fromAth), a.fromAth < -15 ? "down" : ""],
+    ["Cao/thấp 52 tuần", priceFmt(a, a.hi52) + " / " + priceFmt(a, a.lo52), ""], ["RSI 14 phiên", a.rsi14 == null ? "—" : fmt(a.rsi14, 0) + (a.rsi14 > 70 ? " · quá mua" : a.rsi14 < 30 ? " · quá bán" : ""), ""],
+    ["Cổ tức 12 tháng", a.divYield ? pctu(a.divYield) : "—", ""], ["Xu hướng 10 tháng", pctf(a.trend10m), chgClass(a.trend10m)], ["Dữ liệu từ", new Date(a.since).getFullYear(), ""]];
+  $("#shStats").innerHTML = stats.map(([k, v, c]) => `<div><span>${k}</span><b class="${c}">${esc(v)}</b></div>`).join("");
+  const s = vndSeries(sym), keys = [...s.keys()];
+  if (keys.length > 13) {
+    const st = keys[Math.max(0, keys.length - 121)];
+    const r = dca(s, {amount: 5e6, start: st});
+    const est = (a.filled || []).filter(m => m >= st).length;
+    $("#shDca").innerHTML = `<span class="label">Nếu góp 5 triệu mỗi tháng từ ${mLabel(st)}</span><p class="big num" style="font-size:2.2rem">${vndShort(r.val)}</p><p>Đã góp ${vndShort(r.inv)}, ${r.val >= r.inv ? "lãi" : "lỗ"} ${pctu(Math.abs(r.val / r.inv - 1) * 100, 0)}, tương đương ${pctf(r.irr)}/năm tính bằng VND. Có ${r.under} tháng tài khoản thấp hơn số tiền đã góp.${est ? ` ${est} tháng nguồn dữ liệu bị thiếu đã được ước tính theo diễn biến các cổ phiếu lớn.` : ""}</p>`;
+    $("#shDca").hidden = false;
+  } else $("#shDca").hidden = true;
+  $("#sheet").hidden = false; document.documentElement.style.overflow = "hidden";
+  drawSheetChart();
+  $(".sheet-close").focus({preventScroll: true});
+}
+function drawSheetChart() {
+  const a = S.bySym[S.sheet.sym]; if (!a) return;
+  let rows, daily = S.sheet.range === "1y";
+  if (daily) rows = a.daily.filter(r => r[0] >= new Date(new Date(a.asOf) - 365 * 864e5).toISOString().slice(0, 10));
+  else { const n = S.sheet.range === "5y" ? 61 : S.sheet.range === "10y" ? 121 : 1e9; rows = a.monthly.slice(-n); }
+  if (rows.length < 2) { $("#shChart").innerHTML = `<p class="fine">Chưa đủ dữ liệu cho khoảng thời gian này.</p>`; return; }
+  const vals = rows.map(r => r[1]); const up = vals[vals.length - 1] >= vals[0];
+  const color = up ? "var(--up)" : "var(--down)";
+  drawChart($("#shChart"), {labels: rows.map(r => r[0]), series: [{name: daily ? "Giá" : "Giá điều chỉnh", values: vals, color, area: true, end: true}], height: 250,
+    isTick: daily ? (i => i > 0 && rows[i][0].slice(5, 7) !== rows[i - 1][0].slice(5, 7)) : (i => rows[i][0].endsWith("-01")),
+    xFmt: l => daily ? "T" + Number(l.slice(5, 7)) : l.slice(0, 4), yFmt: v => a.currency === "VND" && a.kind !== "index" ? vndAxis(v).replace(" tr", "tr") : fmt(v, v >= 100 ? 0 : 1),
+    tipTitle: l => daily ? l.split("-").reverse().join("/") : mLabel(l), tip: i => [[daily ? "Giá" : "Giá điều chỉnh", priceFmt(a, vals[i]), color], ["So với đầu kỳ", pctf((vals[i] / vals[0] - 1) * 100), null]], aria: "Biểu đồ giá " + a.label});
+}
+function closeSheet() { $("#sheet").hidden = true; document.documentElement.style.overflow = ""; }
+
+/* ============================================================
+   render: models
+   ============================================================ */
+function renderModels() {
+  $("#modelsFull").innerHTML = MODELS.map(m => modelCard(m, false)).join("");
+  const start = S.modelStart; const any = S.models[MODELS[0].id].series; const labels = [...any.keys()];
+  $("#modelsEyebrow").textContent = `Kiểm chứng bằng dữ liệu ${mLabel(start)} – ${mLabel(labels[labels.length - 1])}`;
+  $("#modelsRange").textContent = `Từ ${mLabel(start)}, tính bằng VND, cổ tức tái đầu tư`;
+  const vni = vndSeries("E1VFVN30.VN");
+  const series = MODELS.map(m => ({name: m.name, values: labels.map(l => S.models[m.id].series.get(l) * 1e6), color: m.color, width: 2.2, end: true}));
+  const v0 = vni.get(labels[0]);
+  if (v0) series.push({name: "100% ETF VN30", values: labels.map(l => vni.has(l) ? vni.get(l) / v0 * 1e8 : null), color: "var(--muted)", dash: true, width: 1.5});
+  $("#modelsLegend").innerHTML = series.map(s => `<span><i class="${s.dash ? "dash" : ""}" style="background:${s.color};color:${s.color}"></i>${esc(s.name)}</span>`).join("");
+  drawChart($("#modelsChart"), {labels, series, isTick: i => labels[i].endsWith("-01"), xFmt: l => l.slice(0, 4), yFmt: v => vndAxis(v), tipTitle: l => mLabel(l),
+    tip: i => series.map(s => [s.name, s.values[i] == null ? "—" : vndShort(s.values[i]), s.color]), aria: "So sánh danh mục mẫu"});
+}
+
+/* ============================================================
+   render: simulator
+   ============================================================ */
+function simSeries(v) { return v.startsWith("p:") ? S.models[v.slice(2)]?.series || new Map() : vndSeries(v); }
+function initSim() {
+  const opts = [`<optgroup label="Danh mục mẫu">${MODELS.map(m => `<option value="p:${m.id}">Danh mục ${esc(m.name)}</option>`).join("")}</optgroup>`];
+  for (const g of Object.keys(GROUPS)) {
+    const items = S.data.assets.filter(a => a.group === g && !a.quoteOnly && a.monthly.length > 13); if (!items.length) continue;
+    opts.push(`<optgroup label="${esc(GROUPS[g])}">${items.map(a => `<option value="${esc(a.symbol)}">${esc(a.label)} · ${esc(a.name)}</option>`).join("")}</optgroup>`);
+  }
+  $("#simAsset").innerHTML = opts.join("");
+  $("#simAsset").value = "E1VFVN30.VN";
+  S.simReady = true;
+  syncSimRange();
+}
+function syncSimRange() {
+  const ser = simSeries($("#simAsset").value), keys = [...ser.keys()];
+  if (!keys.length) return;
+  const first = Number(keys[0].slice(0, 4)) + (keys[0].endsWith("-01") ? 0 : 1), last = Number(keys[keys.length - 1].slice(0, 4)) - 1;
+  const r = $("#simStart"); r.min = Math.min(first, last); r.max = last;
+  if (Number(r.value) < first) r.value = first; if (Number(r.value) > last) r.value = last;
+}
+function renderSim() {
+  if (!S.simReady) return;
+  const v = $("#simAsset").value, ser = simSeries(v), keys = [...ser.keys()];
+  const amount = parseMoney($("#simAmt").value) || 0, year = Number($("#simStart").value), step = Number($("#simStep").value), sav = Number($("#simSav").value) || 0;
+  $("#simStartOut").textContent = "năm " + year; $("#simStepOut").textContent = step + "%";
+  const start = keys.find(k => k >= year + "-01") || keys[0];
+  if (!amount || !start) { $("#simTiles").innerHTML = `<p class="fine">Nhập số tiền góp mỗi tháng để bắt đầu.</p>`; return; }
+  const r = dca(ser, {amount, start, step, sav});
+  const gain = r.val - r.inv;
+  const name = v.startsWith("p:") ? "danh mục " + MODELS.find(m => m.id === v.slice(2)).name : S.bySym[v].label;
+  $("#simTiles").innerHTML = [
+    ["hl", "Giá trị hôm nay", vndShort(r.val), `${r.months.length} tháng góp, từ ${mLabel(start)}`],
+    ["", "Tổng tiền đã góp", vndShort(r.inv), `Tiền lãi ${gain >= 0 ? "+" : "−"}${vndShort(Math.abs(gain))}`],
+    ["", "Lợi nhuận mỗi năm", pctf(r.irr), "Theo dòng tiền thực góp (IRR)"],
+    ["", "Nếu gửi tiết kiệm", vndShort(r.sav), r.val >= r.sav ? `Đầu tư hơn ${vndShort(r.val - r.sav)}` : `Tiết kiệm hơn ${vndShort(r.sav - r.val)}`],
+  ].map(([c, k, val, dd]) => `<div class="tile ${c}"><span class="k">${k}</span><span class="v">${esc(val)}</span><span class="d">${esc(dd)}</span></div>`).join("");
+  $("#simLegend").innerHTML = `<span><i style="background:var(--gold)"></i>Giá trị ${esc(name)}</span><span><i style="background:var(--egg-2)"></i>Tiền đã góp</span><span><i class="dash" style="color:var(--b-bond);background:var(--b-bond)"></i>Gửi tiết kiệm ${fmt(sav, 1)}%</span>`;
+  const labels = r.rows.map(x => x.m);
+  drawChart($("#simChart"), {labels, zero: true, aria: "Kết quả đầu tư định kỳ",
+    series: [{name: "Giá trị", values: r.rows.map(x => x.val), color: "var(--gold)", area: true, end: true, width: 2.4}, {name: "Đã góp", values: r.rows.map(x => x.inv), color: "var(--egg-2)", width: 1.6}, {name: "Tiết kiệm", values: r.rows.map(x => x.sav), color: "var(--b-bond)", dash: true, width: 1.6}],
+    isTick: i => labels[i].endsWith("-01") || i === 0, xFmt: l => l.slice(0, 4), yFmt: vndAxis, tipTitle: l => mLabel(l),
+    tip: i => { const x = r.rows[i]; return [["Giá trị", vndShort(x.val), "var(--gold)"], ["Đã góp", vndShort(x.inv), "var(--egg-2)"], ["Lãi/lỗ", pctf((x.val / x.inv - 1) * 100), null], ["Tiết kiệm", vndShort(x.sav), "var(--b-bond)"]]; }});
+  const syms = v.startsWith("p:") ? Object.entries(MODELS.find(m => m.id === v.slice(2)).w).filter(([, p]) => p > 0).map(([id]) => BUCKETS[id].sym) : [v];
+  const est = new Set(); syms.forEach(sy => (S.bySym[sy]?.filled || []).forEach(m => { if (m >= start) est.add(m); }));
+  const estList = [...est].sort();
+  $("#simNote").textContent = `Có ${r.under} trên ${r.months.length} tháng giá trị tài khoản thấp hơn số tiền đã góp; lúc tệ nhất tài khoản lỗ ${pctu(Math.abs(r.worst), 0)}. ` +
+    (estList.length ? `${estList.length} tháng (${mLabel(estList[0])}–${mLabel(estList[estList.length - 1])}) nguồn dữ liệu thiếu giá ETF VN30, được ước tính theo diễn biến các cổ phiếu lớn, khớp đúng giá thật ở hai đầu. ` : "") +
+    "Chưa trừ phí giao dịch, thuế và phí quản lý quỹ. Tài sản bằng USD quy đổi theo tỷ giá từng tháng.";
+}
+
+/* ============================================================
+   plan: FIRE + monthly split + streak
+   ============================================================ */
+function planWeights() { const p = S.plan; if (p.model === "custom") return p.custom; return (MODELS.find(m => m.id === p.model) || MODELS[1]).w; }
+function planModelStats() { const p = S.plan; if (p.model === "custom") { const s = seriesStats(portfolioSeries(p.custom)); return s; } return S.models[p.model]?.stats; }
+function fillPlanInputs() {
+  const p = S.plan, set = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v; };
+  set("#fAge", p.age); set("#fSwr", p.swr); set("#fExp", fmt(p.expense)); set("#fCur", fmt(p.current)); set("#fMon", fmt(p.monthly));
+  set("#fStep", p.step); set("#fInf", p.inflation); set("#fRet", p.ret ?? "");
+}
+function renderPlan() {
+  if (!S.data) return;
+  fillPlanInputs();
+  const p = S.plan, st = planModelStats();
+  const modelName = p.model === "custom" ? "tự chỉnh" : (MODELS.find(m => m.id === p.model) || {}).name;
+  const histRet = st ? Math.round(st.cagr * 10) / 10 : 8;
+  if (p.ret == null) { p.ret = histRet; $("#fRet").value = p.ret; }
+  $("#fRetHist").textContent = st ? `Dùng mức lịch sử của danh mục ${modelName}: ${fmt(histRet, 1)}%/năm` : "";
+  $("#fRetHist").hidden = !st || Math.abs(histRet - p.ret) < 0.05;
+  $("#fRetNote").textContent = st ? `Danh mục ${modelName} đạt ${pctu(st.cagr)}/năm bằng VND trong ${fmt(st.years, 0)} năm qua, biến động ${pctu(st.vol, 0)}/năm. Tương lai có thể thấp hơn.` : "";
+  const holdSum = Object.entries(p.holdings).filter(([id]) => (planWeights()[id] || 0) > 0).reduce((a, [, v]) => a + (v || 0), 0);
+  const fh = $("#fCurFromHold"); fh.hidden = !holdSum || holdSum === p.current; fh.textContent = `Dùng tổng trong bảng phân bổ: ${vnd(holdSum)}`;
+  // FIRE
+  const f = fireCalc(p, st ? st.vol : 12);
+  $("#fiNum").textContent = vndShort(f.fi);
+  $("#fiExplain").textContent = `Chi tiêu ${vndShort(p.expense * 12)} mỗi năm chia cho tỷ lệ rút ${fmt(p.swr, 1)}%. Khi đạt con số này, mỗi tháng bạn có thể rút khoảng ${vndShort(p.expense)} theo giá hôm nay. Lợi nhuận thực sau lạm phát dùng để tính: ${pctf(f.gReal)}/năm.`;
+  const ageAt = m => m === Infinity || m == null ? null : p.age + m / 12;
+  const medAge = ageAt(f.medHit), p80Age = ageAt(f.p80Hit), detAge = ageAt(f.base.hit);
+  const sooner = f.base.hit != null && f.more.hit != null ? f.base.hit - f.more.hit : null;
+  const passiveNow = p.current * p.swr / 100 / 12;
+  $("#fireTiles").innerHTML = [
+    ["hl", "Đạt tự do tài chính", medAge ? `tuổi ${fmt(Math.ceil(medAge))}` : "ngoài 95 tuổi", medAge ? `khoảng ${fmt(f.medHit / 12, 1)} năm nữa (kịch bản giữa)` : "Hãy tăng số góp hoặc giảm chi tiêu mục tiêu"],
+    ["", "Chắc chắn hơn (80%)", p80Age ? `trước tuổi ${fmt(Math.ceil(p80Age))}` : "chưa chắc", "Trong 700 kịch bản thị trường ngẫu nhiên"],
+    ["", "Thu nhập thụ động hiện có", vndShort(passiveNow), `mỗi tháng, bằng ${pctu(passiveNow / p.expense * 100, 0)} chi tiêu mục tiêu`],
+    ["", "Góp thêm 1 triệu/tháng", sooner != null ? `sớm hơn ${fmt(sooner / 12, 1)} năm` : "—", "So với kế hoạch hiện tại"],
+  ].map(([c, k, v, d]) => `<div class="tile ${c}"><span class="k">${k}</span><span class="v">${esc(v)}</span><span class="d">${esc(d)}</span></div>`).join("");
+  // chart horizon: until FI + 8 years, at least 10 years
+  const yrs = clamp(Math.ceil(((isFinite(f.p80Hit) ? f.p80Hit : f.H) / 12) + 6), 10, f.H / 12);
+  const labels = Array.from({length: yrs + 1}, (_, i) => p.age + i);
+  const band = f.band.slice(0, yrs + 1);
+  $("#fireLegend").innerHTML = `<span><i style="background:var(--gold)"></i>Kịch bản giữa</span><span><i class="band" style="background:var(--gold)"></i>80% kịch bản nằm trong vùng</span><span><i class="dash" style="color:var(--up);background:var(--up)"></i>Con số tự do</span>`;
+  drawChart($("#fireChart"), {labels, aria: "Dự phóng tài sản", band: {lo: band.map(b => b.p10), hi: band.map(b => b.p90), color: "var(--gold)"},
+    series: [{name: "Kịch bản giữa", values: band.map(b => b.p50), color: "var(--gold)", width: 2.6, end: true}],
+    hlines: [{value: f.fi, color: "var(--up)", label: "Tự do " + vndShort(f.fi)}], isTick: i => labels[i] % 5 === 0, xFmt: l => l + "t", yFmt: vndAxis,
+    tipTitle: l => "Tuổi " + l, tip: i => [["Kịch bản giữa", vndShort(band[i].p50), "var(--gold)"], ["Thuận lợi (90%)", vndShort(band[i].p90), null], ["Bất lợi (10%)", vndShort(band[i].p10), null], ["Thu nhập thụ động", vndShort(band[i].p50 * p.swr / 1200) + "/th", null]]});
+  $("#fireNote").textContent = `Mô phỏng 700 kịch bản với lợi nhuận thực ${pctf(f.gReal)}/năm và biến động ${pctu(st ? st.vol : 12, 0)}/năm của danh mục ${modelName}. Vùng mờ là nơi 80% kịch bản rơi vào.`;
+  const ms = [0.25, 0.5, 0.75, 1].map(fr => {
+    const target = f.fi * fr; let t = null; const path = f.base.path;
+    for (let i = 0; i < path.length; i++) if (path[i] >= target) { t = i; break; }
+    return {fr, age: t == null ? null : p.age + t, inc: target * p.swr / 100 / 12};
+  });
+  $("#milestones").innerHTML = ms.map(m => `<li><span class="pctm">${m.fr * 100}%</span><span class="age">${m.age == null ? "ngoài tầm" : m.age <= p.age ? "đã đạt" : "tuổi " + m.age}</span><small>Thu nhập thụ động ${vndShort(m.inc)}/tháng</small></li>`).join("");
+  renderSplit(); renderStreak();
+  $("#planOut").value = planCode();
+}
+function renderSplit() {
+  const p = S.plan, w = planWeights();
+  const now = new Date(), mk = monthKey(now);
+  $("#splitMonth").textContent = `Tháng ${now.getMonth() + 1}/${now.getFullYear()} · góp ${vnd(p.monthly)}`;
+  $("#splitModels").innerHTML = [...MODELS.map(m => [m.id, m.name]), ["custom", "Tự chỉnh"]].map(([id, n]) => `<button type="button" data-model="${id}" aria-pressed="${p.model === id}">${esc(n)}</button>`).join("");
+  const ids = Object.keys(BUCKETS).filter(id => p.model === "custom" || (w[id] || 0) > 0);
+  const split = splitMoney(w, p.holdings, p.monthly);
+  const totHold = ids.reduce((a, id) => a + (p.holdings[id] || 0), 0);
+  const totW = ids.reduce((a, id) => a + (w[id] || 0), 0);
+  const rows = ids.map(id => {
+    const b = BUCKETS[id], tw = w[id] || 0, h = p.holdings[id] || 0, curPct = totHold ? h / totHold * 100 : 0, put = split[id] || 0;
+    return `<div class="srow"><div class="bname"><i style="background:${b.color}"></i><span><b>${esc(b.name)}</b><small>${esc(b.sub)}</small></span></div>
+      <div class="tcell">${p.model === "custom" ? `<div class="suffix"><input class="inp" id="t-${id}" data-tw="${id}" type="number" min="0" max="100" step="5" value="${tw}"><span>%</span></div>` : `<span class="num" style="font-weight:600">${tw}%</span>`}</div>
+      <div class="hcell"><input class="inp" id="h-${id}" data-hold="${id}" inputmode="numeric" value="${h ? fmt(h) : ""}" placeholder="0" aria-label="Đang có ở ${esc(b.name)}"></div>
+      <div class="bar-cell"><div class="wbar"><i style="width:${clamp(curPct, 0, 100)}%;background:${b.color}"></i><b style="left:calc(${clamp(totW ? tw / totW * 100 : 0, 0, 100)}% - 1px)"></b></div><div class="wcap"><span>đang ${fmt(curPct, 0)}%</span><span>mục tiêu ${fmt(totW ? tw / totW * 100 : 0, 0)}%</span></div></div>
+      <div class="put ${put ? "" : "zero"}">${put ? "+" + vnd(put) : "0 ₫"}</div></div>`;
+  }).join("");
+  $("#splitGrid").innerHTML = `<div class="srow head"><span>Nhóm tài sản</span><span>Mục tiêu</span><span>Đang có (₫)</span><span>Tỷ trọng hiện tại so với mục tiêu</span><span style="text-align:right">Tháng này nạp</span></div>` + rows +
+    `<div class="srow total"><span>Tổng</span><span class="tcell num ${totW !== 100 ? "down" : ""}">${totW}%</span><span class="hcell num">${vnd(totHold)}</span><span class="bar-cell"></span><span class="put">${vnd(p.monthly)}</span></div>`;
+  $("#splitSummary").textContent = totW !== 100 && p.model === "custom" ? `Tổng tỷ lệ đang là ${totW}%. Khoản góp vẫn được chia theo tỷ lệ tương đối.` : totHold ? "Phần nào đang thiếu so với mục tiêu được nạp trước." : "Chưa nhập tài sản đang có, nên khoản góp được chia đúng theo tỷ lệ mục tiêu.";
+  const logged = p.log.find(l => l.m === mk);
+  const btn = $("#logBtn");
+  btn.textContent = logged ? `Đã ghi nhận tháng ${now.getMonth() + 1} · Bỏ ghi nhận` : `Ghi nhận đã đầu tư tháng ${now.getMonth() + 1}/${now.getFullYear()}`;
+  btn.className = logged ? "btn ghost" : "btn gold";
+}
+function renderStreak() {
+  const p = S.plan, log = [...p.log].sort((a, b) => a.m < b.m ? -1 : 1), have = new Map(log.map(l => [l.m, l]));
+  const now = new Date(); let streak = 0; const d = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (!have.has(monthKey(d))) d.setMonth(d.getMonth() - 1);
+  while (have.has(monthKey(d))) { streak++; d.setMonth(d.getMonth() - 1); }
+  const total = log.reduce((a, l) => a + (l.amt || 0), 0);
+  $("#streakStats").innerHTML = `<div><b>${streak}</b><span>tháng liên tiếp</span></div><div><b>${log.length}</b><span>tháng đã góp</span></div><div><b class="num" style="font-family:var(--f-display)">${vndShort(total)}</b><span>tổng đã ghi nhận</span></div>`;
+  const y0 = log.length ? Math.min(Number(log[0].m.slice(0, 4)), now.getFullYear()) : now.getFullYear();
+  let html = `<span></span>` + Array.from({length: 12}, (_, i) => `<span class="mh">${i + 1}</span>`).join("");
+  for (let y = y0; y <= now.getFullYear(); y++) {
+    html += `<span class="yr">${y}</span>`;
+    for (let m = 1; m <= 12; m++) {
+      const k = y + "-" + String(m).padStart(2, "0"), l = have.get(k), isNow = k === monthKey(now);
+      const a = l ? clamp((l.amt || p.monthly) / (p.monthly || 1), .35, 1) : 0;
+      html += `<span class="c ${l ? "on" : ""} ${isNow ? "now" : ""}" title="${mLabel(k)}${l ? ": " + vnd(l.amt) : ""}" ${l ? `style="background:rgba(217,174,92,${a.toFixed(2)})"` : ""}></span>`;
+    }
+  }
+  $("#heat").innerHTML = html;
+}
+
+/* ---------- persistence: this device + the account's private store ---------- */
+const LS = "laikep.plan.v1";
+const REMOTE = {ref: null, saving: false, dirty: false, timer: 0, first: true};
+function mergePlan(d) {
+  // rebuild field by field so a stored or pasted plan can only carry numbers and known ids
+  const base = DEFAULT_PLAN(), out = {...base}, ids = Object.keys(BUCKETS);
+  const num = (v, dflt) => (typeof v === "number" && isFinite(v)) ? v : dflt;
+  d = d && typeof d === "object" ? d : {};
+  for (const k of ["updatedAt", "age", "expense", "current", "monthly", "step", "inflation", "swr"]) out[k] = num(d[k], base[k]);
+  out.ret = d.ret == null ? null : num(d.ret, null);
+  out.model = (d.model === "custom" || MODELS.some(m => m.id === d.model)) ? d.model : base.model;
+  out.custom = {}; for (const id of ids) out.custom[id] = num(d.custom?.[id], base.custom[id] || 0);
+  out.holdings = {}; for (const id of ids) { const v = num(d.holdings?.[id], 0); if (v) out.holdings[id] = v; }
+  out.log = (Array.isArray(d.log) ? d.log : []).filter(l => l && typeof l.m === "string" && /^\d{4}-\d{2}$/.test(l.m)).slice(-600).map(l => {
+    const e = {m: l.m, amt: num(l.amt, 0)};
+    if (l.split && typeof l.split === "object") { e.split = {}; for (const id of ids) { const v = num(l.split[id], 0); if (v) e.split[id] = v; } }
+    return e;
+  });
+  return out;
+}
+/* plan transfer between devices: "LK1." + base64(JSON) */
+const toB64 = s => { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
+const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+const planCode = () => "LK1." + toB64(JSON.stringify(S.plan));
+function loadLocal() { try { const s = localStorage.getItem(LS); if (s) S.plan = mergePlan(JSON.parse(s)); } catch (e) { /* storage unavailable */ } }
+function savePlan() {
+  S.plan.updatedAt = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(S.plan)); } catch (e) { /* ignore */ }
+  if (REMOTE.ref) { clearTimeout(REMOTE.timer); REMOTE.timer = setTimeout(flushRemote, 900); }
+}
+async function flushRemote() {
+  if (!REMOTE.ref) return;
+  if (REMOTE.saving) { REMOTE.dirty = true; return; }
+  REMOTE.saving = true;
+  try { await REMOTE.ref.set(JSON.parse(JSON.stringify(S.plan))); setSync("ok"); }
+  catch (e) { if (e && e.code === "unavailable") { REMOTE.saving = false; setTimeout(flushRemote, 1500 + Math.random() * 1500); return; } setSync("err"); }
+  REMOTE.saving = false;
+  if (REMOTE.dirty) { REMOTE.dirty = false; flushRemote(); }
+}
+function setSync(s) {
+  const txt = {local: "Lưu trên thiết bị này", connecting: "Đang kết nối đồng bộ…", ok: "Đồng bộ giữa Mac và điện thoại", slow: "Chưa kết nối được, đang lưu trên máy", err: "Không đồng bộ được, đang lưu trên máy"}[s];
+  for (const id of ["#syncRail", "#syncPlan"]) { const el = $(id); if (el) { el.dataset.s = s; el.lastElementChild.textContent = txt; } }
+}
+async function initRemote() {
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return setSync("local");
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return setSync("local");
+    const id = await user.id(); if (!id) return setSync("local");
+    REMOTE.ref = db.doc("data/users/" + id + "/plan");
+    setSync("connecting");
+    const t = setTimeout(() => setSync("slow"), 10000);
+    REMOTE.ref.onSnapshot(snap => {
+      if (snap.metadata.fromCache) return;
+      clearTimeout(t); setSync("ok");
+      const remote = snap.exists ? snap.data() : null;
+      if (remote && (remote.updatedAt || 0) > (S.plan.updatedAt || 0)) {
+        S.plan = mergePlan(remote);
+        try { localStorage.setItem(LS, JSON.stringify(S.plan)); } catch (e) { /* ignore */ }
+        if (S.view === "ke-hoach") renderPlan();
+      } else if (REMOTE.first && (S.plan.updatedAt || 0) > ((remote && remote.updatedAt) || 0)) {
+        flushRemote(); // this device has newer edits than the account copy
+      }
+      REMOTE.first = false;
+    }, () => { clearTimeout(t); setSync("err"); REMOTE.ref = null; });
+  } catch (e) { setSync("local"); }
+}
+
+/* ============================================================
+   routing + events
+   ============================================================ */
+const VIEWS = ["tong-quan", "thi-truong", "danh-muc", "mo-phong", "ke-hoach"];
+function route() {
+  const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : "tong-quan";
+  const changed = S.view !== v; S.view = v;
+  $$(".view").forEach(el => el.hidden = el.dataset.view !== v);
+  $$("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === v ? "page" : "false"));
+  if (changed) window.scrollTo({top: 0});
+  renderView(v);
+}
+function renderView(v) {
+  if (!S.data) return;
+  requestAnimationFrame(() => {
+    if (v === "tong-quan") renderOverview();
+    if (v === "thi-truong") renderMarket();
+    if (v === "danh-muc") renderModels();
+    if (v === "mo-phong") renderSim();
+    if (v === "ke-hoach") renderPlan();
+  });
+}
+function bindMoney(el, onValue) {
+  el.addEventListener("input", () => {
+    const n = parseMoney(el.value), pos = el.value.length - el.selectionStart;
+    el.value = n ? fmt(n) : ""; const p = Math.max(0, el.value.length - pos); try { el.setSelectionRange(p, p); } catch (e) { /* ignore */ }
+    onValue(n);
+  });
+}
+function bindEvents() {
+  window.addEventListener("hashchange", route);
+  $("#thermoToggle").addEventListener("click", e => { const ul = $("#thermoParts"); ul.hidden = !ul.hidden; e.currentTarget.setAttribute("aria-expanded", String(!ul.hidden)); e.currentTarget.textContent = ul.hidden ? "Cách tính" : "Thu gọn"; });
+  document.addEventListener("click", e => {
+    const sym = e.target.closest("[data-sym]"); if (sym) { openAsset(sym.dataset.sym); return; }
+    if (e.target.closest("[data-close]")) { closeSheet(); return; }
+    const f = e.target.closest("#mktFilter [data-f]"); if (f) { S.filter = f.dataset.f; $$("#mktFilter [data-f]").forEach(b => b.setAttribute("aria-pressed", String(b === f))); renderMarket(); return; }
+    const so = e.target.closest("[data-sort]"); if (so) { const k = so.dataset.sort; S.sort = S.sort?.k === k ? (S.sort.dir < 0 ? {k, dir: 1} : null) : {k, dir: -1}; renderMarket(); return; }
+    const um = e.target.closest("[data-use-model]"); if (um) { S.plan.model = um.dataset.useModel; S.plan.ret = null; savePlan(); location.hash = "ke-hoach"; return; }
+    const sm = e.target.closest("[data-sim-model]"); if (sm) { $("#simAsset").value = "p:" + sm.dataset.simModel; syncSimRange(); location.hash = "mo-phong"; return; }
+    const md = e.target.closest("#splitModels [data-model]"); if (md) { S.plan.model = md.dataset.model; S.plan.ret = null; savePlan(); renderPlan(); return; }
+    const rg = e.target.closest("#shRange [data-r]"); if (rg) { S.sheet.range = rg.dataset.r; $$("#shRange [data-r]").forEach(b => b.setAttribute("aria-pressed", String(b === rg))); drawSheetChart(); return; }
+    const q = e.target.closest(".quick [data-v]"); if (q) { const inp = $("#" + q.parentElement.dataset.for); inp.value = fmt(Number(q.dataset.v)); renderSim(); return; }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+  $("#shSim").addEventListener("click", () => { $("#simAsset").value = S.sheet.sym; syncSimRange(); closeSheet(); location.hash = "mo-phong"; });
+  // simulator
+  $("#simAsset").addEventListener("change", () => { syncSimRange(); renderSim(); });
+  bindMoney($("#simAmt"), () => renderSim());
+  ["#simStart", "#simStep", "#simSav"].forEach(id => $(id).addEventListener("input", renderSim));
+  $("#simForm").addEventListener("submit", e => e.preventDefault());
+  $("#fireForm").addEventListener("submit", e => e.preventDefault());
+  // FIRE inputs
+  const num = (id, key, lo, hi) => $(id).addEventListener("input", e => { const v = Number(e.target.value); if (e.target.value === "" || !isFinite(v)) return; S.plan[key] = clamp(v, lo, hi); savePlan(); renderPlan(); });
+  num("#fAge", "age", 16, 80); num("#fSwr", "swr", 2, 8); num("#fStep", "step", 0, 20); num("#fInf", "inflation", 0, 15); num("#fRet", "ret", 0, 25);
+  bindMoney($("#fExp"), n => { S.plan.expense = Math.max(1e6, n); savePlan(); renderPlan(); });
+  bindMoney($("#fCur"), n => { S.plan.current = n; savePlan(); renderPlan(); });
+  bindMoney($("#fMon"), n => { S.plan.monthly = n; savePlan(); renderPlan(); });
+  $("#fRetHist").addEventListener("click", () => { S.plan.ret = null; savePlan(); renderPlan(); });
+  $("#fCurFromHold").addEventListener("click", () => { const w = planWeights(); S.plan.current = Object.entries(S.plan.holdings).filter(([id]) => (w[id] || 0) > 0).reduce((a, [, v]) => a + (v || 0), 0); savePlan(); renderPlan(); });
+  // split inputs (delegated; re-render on blur to keep focus while typing)
+  $("#splitGrid").addEventListener("input", e => {
+    const h = e.target.dataset.hold, tw = e.target.dataset.tw;
+    if (h) { const n = parseMoney(e.target.value); e.target.value = n ? fmt(n) : ""; S.plan.holdings[h] = n; savePlan(); }
+    if (tw) { const v = Number(e.target.value); if (isFinite(v)) { S.plan.custom[tw] = clamp(v, 0, 100); savePlan(); } }
+    clearTimeout(S._splitT); S._splitT = setTimeout(() => { const active = document.activeElement?.id; renderSplit(); if (active) { const el = document.getElementById(active); if (el) { el.focus(); try { const L = el.value.length; el.setSelectionRange(L, L); } catch (err) { /* number inputs */ } } } }, 600);
+  });
+  $("#logBtn").addEventListener("click", () => {
+    const now = new Date(), mk = monthKey(now), p = S.plan, i = p.log.findIndex(l => l.m === mk);
+    if (i >= 0) { const l = p.log[i]; if (l.split) for (const [id, v] of Object.entries(l.split)) p.holdings[id] = Math.max(0, (p.holdings[id] || 0) - v); p.log.splice(i, 1); }
+    else { const split = splitMoney(planWeights(), p.holdings, p.monthly); for (const [id, v] of Object.entries(split)) p.holdings[id] = (p.holdings[id] || 0) + v; p.log.push({m: mk, amt: p.monthly, split}); }
+    savePlan(); renderPlan();
+  });
+  // plan transfer
+  $("#planCopy").addEventListener("click", () => {
+    const ta = $("#planOut"), msg = $("#planCopyMsg");
+    ta.value = planCode();
+    const fallback = () => { ta.focus(); ta.select(); msg.textContent = "Đã chọn sẵn mã. Nhấn Cmd+C (hoặc giữ ngón tay rồi chọn Sao chép)."; };
+    try {
+      navigator.clipboard.writeText(ta.value).then(() => { msg.textContent = "Đã sao chép. Mở Lãi Kép trên máy kia và dán vào ô bên cạnh."; }, fallback);
+    } catch (e) { fallback(); }
+  });
+  let pendingImport = null;
+  const resetImport = () => { pendingImport = null; $("#planImport").textContent = "Dùng mã này"; };
+  $("#planIn").addEventListener("input", () => { resetImport(); $("#planImportMsg").textContent = ""; });
+  $("#planImport").addEventListener("click", () => {
+    const msg = $("#planImportMsg");
+    if (pendingImport) {
+      S.plan = mergePlan(pendingImport); savePlan(); resetImport(); $("#planIn").value = "";
+      msg.textContent = "Đã thay kế hoạch trên máy này bằng kế hoạch từ máy kia."; renderPlan(); return;
+    }
+    try {
+      const raw = $("#planIn").value.replace(/\s+/g, "");
+      if (!raw.startsWith("LK1.")) throw new Error("prefix");
+      const d = mergePlan(JSON.parse(fromB64(raw.slice(4))));
+      pendingImport = d;
+      $("#planImport").textContent = "Xác nhận thay thế";
+      msg.textContent = `Mã hợp lệ: góp ${vnd(d.monthly)}/tháng, ${d.log.length} tháng trong nhật ký. Bấm "Xác nhận thay thế" để thay kế hoạch đang có trên máy này.`;
+    } catch (e) { resetImport(); msg.textContent = "Mã không đúng. Hãy sao chép lại toàn bộ mã, bắt đầu bằng LK1."; }
+  });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === "tong-quan") drawLeaf(); if (S.view === "thi-truong" && S.data) { const wide = matchMedia("(min-width:701px)").matches; $$(".mob-chg").forEach(el => el.hidden = wide); } }, 150); });
+}
+
+async function boot() {
+  loadLocal();
+  bindEvents();
+  route();
+  initRemote();
+  try {
+    const r = await fetch("data/market.json", {cache: "no-cache"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    S.data = await r.json();
+    prepare();
+    const u = updText();
+    $("#updRail").textContent = u; $("#updTop").textContent = u;
+    if (S.data.errors?.length) $("#dataErrors").textContent = `Lần cập nhật gần nhất có ${S.data.errors.length} mã không tải được và đang dùng số liệu cũ hơn.`;
+    initSim();
+    renderView(S.view);
+  } catch (e) {
+    $$(".view").forEach(v => { if (!v.hidden) v.insertAdjacentHTML("afterbegin", `<div class="err-box"><b>Chưa tải được số liệu thị trường.</b> Kiểm tra kết nối mạng rồi tải lại trang. Chi tiết: ${esc(e.message)}</div>`); });
+  }
+}
+boot();
+</script>
+</body>
+</html>
