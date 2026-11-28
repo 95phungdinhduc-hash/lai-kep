@@ -1,5 +1,5 @@
 # Cập nhật dữ liệu thị trường và đăng trang Lãi Kép lên GitHub Pages.
-# - Hằng ngày (thứ Hai đến thứ Bảy) lúc 16:30 giờ Việt Nam: lấy giá mới, lưu vào kho, đăng lại trang.
+# - Hằng ngày (thứ Hai đến thứ Bảy) lúc 16:30 giờ Việt Nam: lấy giá mới, đăng lại trang, lưu dữ liệu vào kho.
 # - Mỗi lần đẩy code lên nhánh main: đăng lại trang với dữ liệu đang có.
 # - Có thể bấm chạy tay trong tab Actions (Run workflow).
 name: Cập nhật dữ liệu và đăng trang
@@ -35,20 +35,6 @@ jobs:
         continue-on-error: true
         run: python3 -W ignore updater/update_market.py --out site/data/market.json
 
-      - name: Lưu dữ liệu vào kho
-        if: github.event_name != 'push'
-        run: |
-          if git diff --quiet -- site/data/market.json; then
-            echo "Dữ liệu không đổi, không cần lưu."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/market.json
-          git commit -m "Cập nhật dữ liệu thị trường $(date -u +%Y-%m-%d)"
-          # nếu kho vừa có thay đổi khác trong lúc chạy, lấy về rồi đẩy lại
-          git push || (git pull --rebase origin main && git push)
-
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
@@ -67,3 +53,18 @@ jobs:
       - id: deployment-retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
+
+      # Lưu dữ liệu sau cùng, kể cả khi bước đăng trang lỗi, để lần sau vẫn có số liệu mới nhất.
+      - name: Lưu dữ liệu vào kho
+        if: ${{ !cancelled() && github.event_name != 'push' }}
+        run: |
+          if git diff --quiet -- site/data/market.json; then
+            echo "Dữ liệu không đổi, không cần lưu."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/market.json
+          git commit -m "Cập nhật dữ liệu thị trường $(date -u +%Y-%m-%d)"
+          # nếu kho vừa có thay đổi khác trong lúc chạy, lấy về rồi đẩy lại
+          git push || (git pull --rebase origin main && git push)
