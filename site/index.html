@@ -84,7 +84,7 @@ button{cursor:pointer}
 
 .main{min-width:0;padding-block:28px 72px;padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
 .wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
-.view{display:flex;flex-direction:column;gap:28px;animation:rise .45s ease both}
+.view{display:flex;flex-direction:column;gap:28px;animation:rise .45s ease backwards}
 @keyframes rise{from{transform:translateY(8px)}to{transform:none}}
 
 /* ---------- type ---------- */
@@ -140,7 +140,7 @@ p{margin:0}
 .story-row .val{font-family:var(--f-mono);font-size:1.25rem;font-weight:600;color:var(--gold-hi);text-align:right}
 .story-row .sub{grid-column:1/-1;font-size:12px;color:var(--muted)}
 
-.thermo{background:rgba(17,12,9,.72);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.thermo{background:rgba(17,12,9,.86);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .thermo-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 #gauge{width:100%;max-width:360px;margin:0 auto;display:block;overflow:visible}
@@ -312,7 +312,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:26px}
 /* ---------- sheet ---------- */
 .sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
 .sheet-backdrop{position:absolute;inset:0;background:rgba(5,3,2,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.sheet{position:relative;width:min(600px,100%);height:100%;overflow-y:auto;background:linear-gradient(180deg,#1C140F,#110C09 40%);border-left:1px solid var(--line);padding:calc(24px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) 24px;display:flex;flex-direction:column;gap:20px;animation:slide .3s ease both;overscroll-behavior:contain}
+.sheet{position:relative;width:min(600px,100%);height:100%;overflow-y:auto;background:linear-gradient(180deg,#1C140F,#110C09 40%);border-left:1px solid var(--line);padding:calc(24px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) 24px;display:flex;flex-direction:column;gap:20px;animation:slide .3s ease backwards;overscroll-behavior:contain}
 .sheet > *{flex-shrink:0}
 @keyframes slide{from{transform:translateX(24px)}to{transform:none}}
 .sheet-close{position:absolute;top:calc(16px + env(safe-area-inset-top, 0px));right:max(16px, env(safe-area-inset-right, 0px));width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--lacquer-2);display:grid;place-items:center;font-size:20px;line-height:1;color:var(--egg-2)}
@@ -334,6 +334,71 @@ input[type=range]{width:100%;accent-color:var(--gold);height:26px}
 .banner.err{border-color:rgba(234,90,78,.5);background:rgba(234,90,78,.07);color:var(--down)}
 .dot.stale{background:var(--ref);box-shadow:0 0 0 4px rgba(228,194,75,.15)}
 textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:break-all;min-height:76px}
+
+/* ---------- 3D: CSS transforms only (no 3D library, no WebGL).
+   GPU layers exist only for the small coin and for a card while the pointer is on it. ---------- */
+.hero-side{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.hero-side .thermo{width:100%}
+.coin-stage{--coin:104px;position:relative;width:var(--coin);height:calc(var(--coin) + 26px);perspective:640px;flex:none}
+.coin-tilt{position:absolute;left:0;top:0;width:var(--coin);height:var(--coin);transform-style:preserve-3d;transform:rotateX(var(--tx,10deg)) rotateY(var(--ty,0deg));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.coin{position:absolute;inset:0;transform-style:preserve-3d;animation:coinspin 10s linear infinite}
+.coin-stage.paused .coin,.coin-stage.paused .face::after{animation-play-state:paused}
+@keyframes coinspin{to{transform:rotateY(360deg)}}
+.coin .edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,#6B4C1F,#B98B3E 50%,#6B4C1F);transform:translateZ(var(--z))}
+.coin .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:radial-gradient(circle at 34% 28%,#FFF3D0 0%,#F3D58F 20%,#D9AE5C 48%,#A97E37 76%,#7A5A2A 100%);
+  box-shadow:inset 0 0 0 2.5px rgba(122,90,42,.95),inset 0 0 0 5px rgba(255,236,190,.35),inset 0 -6px 14px rgba(90,60,20,.35)}
+.coin .front{transform:translateZ(5px)}
+.coin .back{transform:rotateY(180deg) translateZ(5px)}
+.coin .face svg{position:absolute;inset:0;width:100%;height:100%}
+/* a light sweep across the face once per turn (transform-only, so the GPU does it) */
+.coin .face::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%);transform:translateX(-70%);animation:coinshine 10s linear infinite}
+@keyframes coinshine{0%,8%{transform:translateX(-70%)}28%,100%{transform:translateX(70%)}}
+.coin-shadow{position:absolute;left:16%;right:16%;bottom:2px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+
+/* cards lean toward the pointer, with a light spot that follows it (desktop with a mouse only) */
+.tile,.model,.thermo,.fi-hero,.milestones li,.statgrid div,.tower-panel{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tilting{position:relative;z-index:1;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0)}
+.tilting::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,226,160,.16),transparent 46%)}
+
+/* compound-interest tower: isometric bars drawn with skewed faces */
+.tower{--d:10px;position:relative;height:250px;display:flex;align-items:flex-end;gap:clamp(5px,1.3vw,14px);padding:30px calc(var(--d) + 6px) 26px 6px;border-bottom:1px solid var(--line);margin-top:4px}
+.tbar{position:relative;flex:1 1 0;max-width:54px;height:var(--h);display:flex;flex-direction:column;transform-origin:bottom;border:0;padding:0;margin:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.tbar:hover .tseg,.tbar:focus-visible .tseg{filter:brightness(1.12)}
+.tbar .tseg{display:block;min-height:0}
+.tbar .gain{background:linear-gradient(90deg,#B3843C,#F3D58F 55%,#D9AE5C)}
+.tbar .base{background:linear-gradient(90deg,#5E5147,#A8998A 55%,#82746A)}
+.tbar::before{content:"";position:absolute;left:0;bottom:100%;width:100%;height:var(--d);background:var(--top,#FBE6B0);transform:skewX(-45deg);transform-origin:bottom left}
+.tbar::after{content:"";position:absolute;left:100%;top:0;width:var(--d);height:100%;background:linear-gradient(to top,#3F362F var(--p),#7E5E2C var(--p));transform:skewY(-45deg);transform-origin:top left}
+.tbar .age{position:absolute;top:100%;left:-6px;right:-6px;margin-top:7px;text-align:center;font:11px/1 var(--f-mono);color:var(--muted)}
+.tbar .val{position:absolute;bottom:calc(100% + var(--d) + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12px/1 var(--f-mono);color:var(--gold-hi)}
+.tower .fi-line{position:absolute;left:0;right:0;border-top:1.5px dashed var(--up);pointer-events:none;z-index:1}
+.tower .fi-line span{position:absolute;left:0;bottom:4px;font:11px/1 var(--f-mono);color:var(--up);background:var(--lacquer-2);padding:2px 4px;border-radius:4px}
+.tower.grow .tbar{animation:towerup .8s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 55ms)}
+@keyframes towerup{from{transform:scaleY(0)}}
+.legend i.sq{width:10px;height:10px;border-radius:2px}
+
+/* entrances with depth for the portfolio cards (rendered once per visit, so it never repeats while typing) */
+.model{animation:popin .6s cubic-bezier(.2,.8,.2,1) backwards}
+.model:nth-child(2){animation-delay:.06s}.model:nth-child(3){animation-delay:.12s}.model:nth-child(4){animation-delay:.18s}
+@keyframes popin{from{transform:perspective(900px) translateY(14px) rotateX(10deg)}}
+/* one gold sweep across the headline when the page opens */
+.hero h1 em{background-image:linear-gradient(100deg,var(--gold) 0%,var(--gold-hi) 20%,var(--gold) 38%,#FFF4D2 47%,var(--gold) 56%,var(--gold-hi) 75%,var(--gold-lo) 100%);background-size:220% 100%;background-position:0 0;animation:goldsweep 2.4s ease-out .4s both}
+@keyframes goldsweep{from{background-position:100% 0}to{background-position:0 0}}
+
+/* light mode for weak devices and for people who turned motion off: everything static */
+.lite .coin,.lite .coin .face::after,.lite .tower.grow .tbar,.lite .model,.lite .hero h1 em,.lite .view,.lite .sheet{animation:none}
+.lite .topbar,.lite .tabbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:#110C09}
+@media (prefers-reduced-motion:reduce){.coin,.coin .face::after,.tower.grow .tbar,.model,.hero h1 em{animation:none!important}}
+@media (max-width:700px){
+  /* phone: the coin sits in the hero's top-right corner so it is visible on the first screen */
+  .hero > .hero-side{position:static}
+  .hero .coin-stage{--coin:68px;position:absolute;right:14px;top:14px;height:var(--coin)}
+  .hero .coin-shadow{display:none}
+  .hero .eyebrow{padding-right:76px}
+  .tower{--d:7px;height:210px;padding-right:calc(var(--d) + 4px)}
+  .tbar .val{font-size:11px}
+}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
@@ -447,12 +512,38 @@ textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:brea
               <a class="btn ghost" href="#mo-phong">Mô phỏng đầu tư định kỳ</a>
             </div>
           </div>
-          <div class="thermo" aria-labelledby="thermoTitle">
-            <div class="thermo-head"><span class="label" id="thermoTitle">Nhiệt kế thị trường</span><button class="link" id="thermoToggle" aria-expanded="false" aria-controls="thermoParts">Cách tính</button></div>
-            <svg id="gauge" viewBox="0 0 320 196" role="img" aria-label="Nhiệt kế thị trường"></svg>
-            <div class="thermo-read"><strong class="num" id="thermoScore">–</strong><span id="thermoLabel">Đang đọc dữ liệu</span></div>
-            <p class="thermo-msg" id="thermoMsg"></p>
-            <ul class="thermo-parts" id="thermoParts" hidden></ul>
+          <div class="hero-side">
+            <!-- 3D coin: CSS transforms only (no WebGL); spins only while on screen -->
+            <div class="coin-stage" id="coinStage" aria-hidden="true">
+              <div class="coin-tilt" id="coinTilt">
+                <div class="coin">
+                  <i class="edge" style="--z:-4px"></i><i class="edge" style="--z:-2.4px"></i><i class="edge" style="--z:-.8px"></i>
+                  <i class="edge" style="--z:.8px"></i><i class="edge" style="--z:2.4px"></i><i class="edge" style="--z:4px"></i>
+                  <div class="face front">
+                    <svg viewBox="0 0 100 100"><defs><path id="coinRing" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs>
+                      <circle cx="50" cy="50" r="45.5" fill="none" stroke="rgba(92,62,22,.6)" stroke-width="1.4"/>
+                      <circle cx="50" cy="50" r="29" fill="none" stroke="rgba(92,62,22,.45)" stroke-width=".9"/>
+                      <text font-size="7.4" letter-spacing="1.9" fill="rgba(84,55,18,.8)" font-family="Be Vietnam Pro, Helvetica, sans-serif" font-weight="700"><textPath href="#coinRing">LÃI KÉP · MỖI THÁNG MỘT ÍT ·</textPath></text>
+                      <text x="50" y="58.5" text-anchor="middle" font-size="25" font-weight="700" fill="#6A481B" font-family="Fraunces, Georgia, serif">LK</text>
+                    </svg>
+                  </div>
+                  <div class="face back">
+                    <svg viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" r="45.5" fill="none" stroke="rgba(92,62,22,.6)" stroke-width="1.4"/>
+                      <text x="50" y="64" text-anchor="middle" font-size="42" font-weight="600" fill="#6A481B" font-family="Fraunces, Georgia, serif">₫</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="coin-shadow"></div>
+            </div>
+            <div class="thermo" aria-labelledby="thermoTitle">
+              <div class="thermo-head"><span class="label" id="thermoTitle">Nhiệt kế thị trường</span><button class="link" id="thermoToggle" aria-expanded="false" aria-controls="thermoParts">Cách tính</button></div>
+              <svg id="gauge" viewBox="0 0 320 196" role="img" aria-label="Nhiệt kế thị trường"></svg>
+              <div class="thermo-read"><strong class="num" id="thermoScore">–</strong><span id="thermoLabel">Đang đọc dữ liệu</span></div>
+              <p class="thermo-msg" id="thermoMsg"></p>
+              <ul class="thermo-parts" id="thermoParts" hidden></ul>
+            </div>
           </div>
         </div>
 
@@ -598,6 +689,12 @@ textarea.inp.code{font-size:12px;line-height:1.5;resize:vertical;word-break:brea
             </div>
             <div class="tiles" id="fireTiles"></div>
             <div class="panel"><div class="legend" id="fireLegend"></div><div class="chart" id="fireChart"></div><p class="fine" id="fireNote" style="margin-top:10px"></p></div>
+            <div class="panel tower-panel">
+              <div class="sec-head"><h2>Tháp lãi kép</h2><span class="muted" id="towerNote" style="font-size:13px"></span></div>
+              <div class="legend"><span><i class="sq" style="background:#A8998A"></i>Tiền bạn bỏ vào</span><span><i class="sq" style="background:#E6C27A"></i>Tiền lãi tự sinh ra</span><span><i class="dash" style="color:var(--up);background:var(--up)"></i>Con số tự do</span></div>
+              <div class="tower" id="tower" role="img" aria-label="Tài sản theo từng mốc tuổi, chia thành tiền đã góp và tiền lãi"></div>
+              <p class="fine" style="margin-top:10px">Mỗi cột là tài sản ở một mốc tuổi theo kịch bản giữa, tính theo sức mua hôm nay. Phần xám là tiền bạn tự bỏ vào; phần vàng là lãi kép sinh ra. Về sau, phần vàng lớn nhanh hơn phần xám. Rê chuột hoặc chạm vào cột để xem số liệu.</p>
+            </div>
             <ol class="milestones" id="milestones"></ol>
           </div>
         </div>
@@ -734,6 +831,11 @@ const S = {data: null, bySym: {}, fx: new Map(), vndCache: {}, models: {}, filte
 const DEFAULT_PLAN = () => ({v: 1, updatedAt: 0, age: 30, expense: 20000000, current: 100000000, monthly: 5000000, step: 5, ret: null,
   inflation: 3.5, swr: 4, model: "can-bang", custom: {vn: 30, world: 30, bond: 30, gold: 10}, holdings: {}, log: []});
 S.plan = DEFAULT_PLAN();
+// Light mode: no moving 3D on devices with little memory or few cores, or when the viewer turned motion off.
+const LITE = matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) ||
+  (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
+if (LITE) document.documentElement.classList.add("lite");
 
 /* ============================================================
    data preparation
@@ -857,13 +959,15 @@ function fireCalc(p, vol) {
   const H = Math.max(12, Math.min(60, 95 - p.age) * 12);
   const gm = Math.pow(1 + gReal, 1 / 12) - 1;
   const det = (monthly) => {
-    let v = p.current, path = [v], hit = v >= fi ? 0 : null;
+    // path: value at each year end; paid: what was put in so far (starting assets + contributions)
+    let v = p.current, cum = p.current, path = [v], paid = [cum], hit = v >= fi ? 0 : null;
     for (let t = 1; t <= H; t++) {
       const c = monthly * Math.pow(1 + cReal, Math.floor((t - 1) / 12));
-      v = v * (1 + gm) + c; if (t % 12 === 0) path.push(v);
+      v = v * (1 + gm) + c; cum += c;
+      if (t % 12 === 0) { path.push(v); paid.push(cum); }
       if (hit == null && v >= fi) hit = t;
     }
-    return {path, hit};
+    return {path, paid, hit};
   };
   const base = det(p.monthly);
   const more = det(p.monthly + 1000000);
@@ -1070,7 +1174,8 @@ function drawGauge(score) {
 function drawLeaf() {
   const c = $("#leaf"); if (!c) return;
   const r = c.getBoundingClientRect(); if (!r.width) return;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  // 1x on purpose: soft gold flakes look the same at 1x, and a 2x canvas on Retina costs 4x the memory
+  const dpr = 1;
   c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
   const rnd = mulberry(1946);
@@ -1395,9 +1500,34 @@ function renderPlan() {
     return {fr, age: t == null ? null : p.age + t, inc: target * p.swr / 100 / 12};
   });
   $("#milestones").innerHTML = ms.map(m => `<li><span class="pctm">${m.fr * 100}%</span><span class="age">${m.age == null ? "ngoài tầm" : m.age <= p.age ? "đã đạt" : "tuổi " + m.age}</span><small>Thu nhập thụ động ${vndShort(m.inc)}/tháng</small></li>`).join("");
+  renderTower(f, p);
   renderSplit(); renderStreak();
   $("#planOut").value = planCode();
 }
+/* compound-interest tower: value at evenly spaced ages, split into money put in and growth */
+function renderTower(f, p) {
+  const el = $("#tower"); if (!el) return;
+  const path = f.base.path, paid = f.base.paid;
+  const fiYear = f.base.hit == null ? null : Math.ceil(f.base.hit / 12);
+  const lastYear = Math.min(path.length - 1, Math.max(10, (fiYear ?? path.length - 1) + 3));
+  const count = window.innerWidth < 600 ? 8 : 12;
+  const step = Math.max(1, Math.ceil(lastYear / (count - 1)));
+  const years = []; for (let y = 0; y < lastYear; y += step) years.push(y); years.push(lastYear);
+  const rows = years.map(y => { const total = path[y], put = Math.min(paid[y], total); return {age: p.age + y, total, put, gain: Math.max(0, total - put)}; });
+  const showFi = f.fi <= rows[rows.length - 1].total * 1.25;
+  const max = Math.max(...rows.map(r => r.total), showFi ? f.fi : 0) || 1;
+  S.tower = rows;
+  el.className = "tower" + (S.towerGrow ? " grow" : ""); S.towerGrow = false;
+  el.innerHTML = rows.map((r, i) => {
+    const share = r.total ? r.put / r.total * 100 : 100;
+    return `<button type="button" class="tbar" data-k="${i}" aria-label="${esc(towerText(r))}" style="--h:${(r.total / max * 100).toFixed(2)}%;--p:${share.toFixed(1)}%;--i:${i};--top:${r.gain > 0 ? "#FBE6B0" : "#CFC2AE"}">` +
+      `<span class="tseg gain" style="flex:${(100 - share).toFixed(2)} 0 0"></span><span class="tseg base" style="flex:${share.toFixed(2)} 0 0"></span>` +
+      `<span class="age">${r.age}</span>${i === rows.length - 1 ? `<b class="val">${esc(vndShort(r.total))}</b>` : ""}</button>`;
+  }).join("") + (showFi ? `<div class="fi-line" style="bottom:calc(26px + (100% - 56px) * ${(f.fi / max).toFixed(4)})"><span>Tự do ${esc(vndShort(f.fi))}</span></div>` : "");
+  showTower(rows.length - 1);
+}
+const towerText = r => `Tuổi ${r.age}: ${vndShort(r.total)} · bạn góp ${vndShort(r.put)} · lãi ${vndShort(r.gain)} (${fmt(r.total ? r.gain / r.total * 100 : 0, 0)}%)`;
+function showTower(i) { const r = S.tower?.[i]; if (r) $("#towerNote").textContent = towerText(r); }
 function renderSplit() {
   const p = S.plan, w = planWeights();
   const now = new Date(), mk = monthKey(now);
@@ -1491,6 +1621,7 @@ const VIEWS = ["tong-quan", "thi-truong", "danh-muc", "mo-phong", "ke-hoach"];
 function route() {
   const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : "tong-quan";
   const changed = S.view !== v; S.view = v;
+  if (changed && v === "ke-hoach" && !LITE) S.towerGrow = true; // grow the tower once per visit, not on every keystroke
   $$(".view").forEach(el => el.hidden = el.dataset.view !== v);
   $$("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === v ? "page" : "false"));
   if (changed) window.scrollTo({top: 0});
@@ -1586,6 +1717,47 @@ function bindEvents() {
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === "tong-quan") drawLeaf(); if (S.view === "thi-truong" && S.data) { const wide = matchMedia("(min-width:701px)").matches; $$(".mob-chg").forEach(el => el.hidden = wide); } }, 150); });
 }
 
+/* ---------- 3D interaction: one pointer listener, work done at most once per frame ---------- */
+function init3D() {
+  // the coin is the only part that moves on its own: pause it whenever it is off screen
+  const stage = $("#coinStage");
+  if (stage && "IntersectionObserver" in window) {
+    new IntersectionObserver(es => es.forEach(e => stage.classList.toggle("paused", !e.isIntersecting))).observe(stage);
+  }
+  const tower = $("#tower");
+  const pick = e => { const b = e.target instanceof Element ? e.target.closest(".tbar") : null; if (b) showTower(Number(b.dataset.k)); };
+  tower.addEventListener("pointerover", pick); tower.addEventListener("click", pick); tower.addEventListener("focusin", pick);
+
+  if (LITE || !matchMedia("(hover: hover) and (pointer: fine)").matches) return; // phones: no pointer tilt
+  const SEL = ".tile, .model, .thermo, .fi-hero, .milestones li, .statgrid div, .tower-panel";
+  const coin = $("#coinTilt");
+  let cur = null, ev = null, raf = 0;
+  const setCoin = (tx, ty) => { if (!coin) return; if (tx == null) { coin.style.removeProperty("--tx"); coin.style.removeProperty("--ty"); } else { coin.style.setProperty("--tx", tx); coin.style.setProperty("--ty", ty); } };
+  const release = () => { if (cur) cur.classList.remove("tilting"); cur = null; setCoin(null); };
+  const apply = () => {
+    raf = 0;
+    const e = ev, target = e && e.target instanceof Element ? e.target : null;
+    if (!target) return;
+    const el = target.closest(SEL);
+    if (el !== cur) { if (cur) cur.classList.remove("tilting"); cur = el; if (el) el.classList.add("tilting"); }
+    if (el) {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const m = r.width > 520 ? 3 : 7; // big panels lean less
+      el.style.setProperty("--ry", ((x - .5) * 2 * m).toFixed(2) + "deg");
+      el.style.setProperty("--rx", ((.5 - y) * 2 * m).toFixed(2) + "deg");
+      el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    }
+    if (coin && target.closest(".hero")) {
+      const r = coin.getBoundingClientRect();
+      const dx = clamp((e.clientX - (r.left + r.width / 2)) / 420, -1, 1), dy = clamp((e.clientY - (r.top + r.height / 2)) / 420, -1, 1);
+      setCoin((10 - dy * 24).toFixed(1) + "deg", (dx * 30).toFixed(1) + "deg");
+    } else setCoin(null);
+  };
+  document.addEventListener("pointermove", e => { ev = e; if (!raf) raf = requestAnimationFrame(apply); }, {passive: true});
+  document.documentElement.addEventListener("mouseleave", release);
+  window.addEventListener("blur", release);
+}
 function showBanner(kind, title, text) {
   const b = $("#banner");
   b.className = "banner " + kind;
@@ -1606,6 +1778,7 @@ function checkFreshness() {
 async function boot() {
   loadLocal();
   bindEvents();
+  init3D();
   route();
   let raw;
   try {
