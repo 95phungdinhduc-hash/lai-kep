@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hướng dẫn sử dụng Lãi Kép</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: an A4 handbook in the app's lacquer-and-gold identity, set on white paper so it prints cleanly. */
+:root{
+  --ink:#1D1510; --ink-2:#4A3D33; --muted:#7A6A5C; --line:#E6DDD0; --paper:#FFFFFF; --tint:#FBF6EC;
+  --gold:#9C7128; --gold-2:#C99A45; --son:#C2402B;
+  --up:#1E9A5A; --down:#D2453A; --ref:#B8921A; --ceil:#8E52D6; --floor:#1F8FC4;
+  --f-display:"Fraunces","Iowan Old Style",Georgia,serif;
+  --f-body:"Be Vietnam Pro","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"JetBrains Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@page{size:A4;margin:15mm 15mm 14mm}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:var(--f-body);font-size:10.5pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:180mm;margin:0 auto;padding:0 4mm}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:17pt;margin:0 0 3mm}
+h2 .n{display:inline-block;font-style:italic;font-weight:500;color:var(--gold);font-size:20pt;min-width:9mm;margin-right:3mm}
+h3{font-size:12pt;margin:5mm 0 2mm}
+p{margin:0 0 2.5mm}
+ul,ol{margin:0 0 3mm;padding-left:6mm}
+li{margin:0 0 1.2mm}
+li::marker{color:var(--gold)}
+b,strong{font-weight:600}
+code{font-family:var(--f-mono);font-size:9pt;background:var(--tint);padding:.4mm 1.4mm;border-radius:1.2mm;color:var(--ink)}
+
+/* print flow: a heading and the block it introduces stay on one page; long tables may continue, rows never split */
+.grp{break-inside:avoid}
+tr{break-inside:avoid}
+
+/* cover */
+.cover{display:flex;flex-direction:column;gap:5mm;padding:4mm 0 7mm;border-bottom:2px solid var(--ink);margin-bottom:7mm}
+.brand{display:flex;align-items:center;gap:4mm}
+.seal{width:13mm;height:13mm;border-radius:2.4mm;background:var(--son);color:#F7E3C9;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:13pt;transform:rotate(-4deg);box-shadow:inset 0 0 0 .6mm rgba(247,227,201,.35)}
+.brand span{font-family:var(--f-display);font-size:13pt;font-weight:600}
+.cover h1{font-size:30pt;font-weight:500;letter-spacing:-.02em}
+.cover h1 em{font-style:italic;font-weight:400;color:var(--gold)}
+.cover .lede{font-size:11.5pt;color:var(--ink-2);max-width:150mm;margin:0}
+.facts{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:2.5mm;background:var(--tint);padding:1mm 4mm}
+.facts div{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;padding:1.6mm 0;border-bottom:1px solid var(--line)}
+.facts div:last-child{border-bottom:0}
+.facts small{font-size:8pt;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.facts b{font-size:9.5pt;text-align:right}
+
+section{margin:0 0 6mm}
+.card{border:1px solid var(--line);border-radius:3mm;padding:3.5mm 4mm;margin:0 0 3mm}
+.tip{border-left:1.2mm solid var(--gold-2);background:var(--tint);border-radius:0 2.5mm 2.5mm 0;padding:3mm 4mm;margin:2mm 0 3mm;break-inside:avoid}
+.tip b:first-child{color:var(--gold)}
+.warn{border-left-color:var(--son)}
+.warn b:first-child{color:var(--son)}
+
+table{width:100%;border-collapse:collapse;margin:1mm 0 3mm;font-size:9.6pt}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:8.4pt;text-transform:uppercase;letter-spacing:.06em;padding:0 2mm 1.5mm 0;border-bottom:1.5px solid var(--ink)}
+td{padding:2mm 3mm 2mm 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap;padding-right:4mm}
+
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps > li{counter-increment:s;display:grid;grid-template-columns:8mm 1fr;gap:0 2mm;margin:0 0 3mm;break-inside:avoid}
+.steps > li::before{content:counter(s);width:6.5mm;height:6.5mm;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:9pt;display:grid;place-items:center;margin-top:.4mm}
+.steps > li > div{min-width:0}
+
+.colors{display:flex;flex-wrap:wrap;gap:2mm 5mm;margin:1mm 0 3mm}
+.colors span{display:inline-flex;align-items:center;gap:1.6mm;font-weight:500}
+.colors i{width:3.2mm;height:3.2mm;border-radius:.8mm;display:inline-block}
+.q{font-family:var(--f-display);font-style:italic;font-size:12pt;color:var(--ink-2);border-left:1.2mm solid var(--son);padding:1mm 0 1mm 4mm;margin:2mm 0 3mm}
+
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm}
+.gloss div{break-inside:avoid;border-bottom:1px solid var(--line);padding:0 0 2mm}
+.gloss b{display:block;font-family:var(--f-display);font-size:11pt;color:var(--gold)}
+.gloss span{font-size:9.4pt;color:var(--ink-2)}
+@media screen{body{padding:10mm 0;background:#F1ECE3}.page{background:var(--paper);padding:14mm 15mm;box-shadow:0 2mm 8mm rgba(0,0,0,.08)}}
+@media (max-width:600px){.gloss{grid-template-columns:1fr}.facts div{flex-direction:column;gap:0}.facts b{text-align:left}.page{padding:8mm 6mm}}
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="cover">
+  <div class="brand"><div class="seal">LK</div><span>Lãi Kép</span></div>
+  <h1>Hướng dẫn sử dụng<br><em>và cách đọc số liệu</em></h1>
+  <p class="lede">Từ lúc cài lên điện thoại, lập kế hoạch tự do tài chính, đến thói quen 5 phút mỗi tháng sau ngày nhận lương.</p>
+  <div class="facts">
+    <div><small>Địa chỉ trang</small><b>95phungdinhduc-hash.github.io/lai-kep</b></div>
+    <div><small>Số liệu cập nhật</small><b>16:30, thứ Hai đến thứ Bảy</b></div>
+    <div><small>Mã nguồn</small><b>github.com/95phungdinhduc-hash/lai-kep</b></div>
+    <div><small>Phiên bản</small><b>28/11/2026</b></div>
+  </div>
+</header>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">1</span>Cài lên điện thoại</h2>
+    <div class="card">
+      <p><b>iPhone:</b> mở link bằng <b>Safari</b>, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn <b>Thêm vào Màn hình chính</b>.</p>
+      <p style="margin:0"><b>Android:</b> mở bằng <b>Chrome</b>, bấm menu ⋮, chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</p>
+    </div>
+  </div>
+  <p>Biểu tượng con dấu đỏ "LK" xuất hiện trên màn hình. Mở từ đây, trang chạy toàn màn hình như một ứng dụng và vẫn mở được khi mất mạng, bằng bản số liệu đã lưu lần gần nhất.</p>
+  <div class="tip"><b>Nên làm:</b> trên iPhone, hãy dùng biểu tượng ngoài màn hình chính thay vì mở trong tab Safari. Safari có thể tự xoá dữ liệu của trang web lâu ngày không mở, còn ứng dụng trên màn hình chính thì không.</div>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">2</span>Thiết lập lần đầu</h2>
+    <h3>Bước 1: chọn cách chia tiền ở tab Danh mục mẫu</h3>
+    <p>Có bốn danh mục: Thận trọng, Cân bằng, Tăng trưởng, Dòng tiền thụ động. Mỗi thẻ có bốn con số cần đọc:</p>
+    <table>
+      <tr><th>Con số</th><th>Ý nghĩa</th></tr>
+      <tr><td>Tăng trưởng kép/năm</td><td>Trung bình mỗi năm tài sản tăng bao nhiêu %, tính bằng VND, cổ tức được tái đầu tư.</td></tr>
+      <tr><td>Biến động/năm</td><td>Giá lên xuống mạnh cỡ nào. Càng cao càng dễ "say sóng".</td></tr>
+      <tr><td>Sụt giảm sâu nhất</td><td>Lần tệ nhất trong lịch sử, tài khoản từng rơi từ đỉnh xuống bao nhiêu %.</td></tr>
+      <tr><td>12 tháng tệ nhất</td><td>Khoảng một năm xui nhất từng lỗ bao nhiêu.</td></tr>
+    </table>
+  </div>
+  <p class="q">Nếu tài khoản giảm đúng bằng "sụt giảm sâu nhất", mình có bán tháo không?</p>
+  <p>Nếu câu trả lời là có, hãy chọn danh mục thận trọng hơn. Bấm <b>Dùng cho kế hoạch</b> trên thẻ đã chọn.</p>
+
+  <div class="grp">
+    <h3>Bước 2: điền thông tin ở tab Kế hoạch</h3>
+    <table>
+      <tr><th>Ô nhập</th><th>Điền gì</th></tr>
+      <tr><td>Tuổi hiện tại</td><td>Tuổi của bạn.</td></tr>
+      <tr><td>Chi tiêu mong muốn</td><td>Số tiền muốn tiêu mỗi tháng khi không cần đi làm, tính theo giá hôm nay.</td></tr>
+      <tr><td>Tài sản đang có</td><td>Chỉ tính tiền đang đầu tư, không tính quỹ dự phòng.</td></tr>
+      <tr><td>Góp mỗi tháng</td><td>Số tiền bạn đều đặn bỏ vào mỗi tháng.</td></tr>
+      <tr><td>Tăng góp/năm</td><td>Ví dụ lương tăng 5% mỗi năm thì số góp cũng tăng 5%.</td></tr>
+      <tr><td>Lạm phát</td><td>Khoảng 3–4%.</td></tr>
+      <tr><td>Tỷ lệ rút/năm</td><td>4% là mức phổ biến. Để 3–3,5% nếu muốn an toàn hơn.</td></tr>
+      <tr><td>Lợi nhuận kỳ vọng</td><td>Trang tự điền theo lịch sử danh mục đã chọn. Nên hạ bớt 1–2% để thận trọng.</td></tr>
+    </table>
+  </div>
+
+  <div class="grp">
+    <h3>Cách đọc kết quả</h3>
+    <table>
+      <tr><th>Mục</th><th>Ý nghĩa</th></tr>
+      <tr><td>Con số tự do tài chính</td><td>Tổng tài sản cần có. Đạt được thì mỗi năm rút theo tỷ lệ đã chọn là đủ chi tiêu.</td></tr>
+      <tr><td>Đạt tự do tài chính</td><td>Tuổi đạt được trong kịch bản giữa, tức là thị trường không quá tốt cũng không quá xấu.</td></tr>
+      <tr><td>Chắc chắn hơn (80%)</td><td>Tuổi mà 80% trong 700 kịch bản thị trường ngẫu nhiên đã đạt. Nên lấy con số này làm mục tiêu.</td></tr>
+      <tr><td>Thu nhập thụ động hiện có</td><td>Số tiền bạn có thể rút mỗi tháng ngay hôm nay từ tài sản đang có.</td></tr>
+      <tr><td>Góp thêm 1 triệu/tháng</td><td>Về đích sớm hơn bao nhiêu năm nếu góp thêm 1 triệu mỗi tháng.</td></tr>
+      <tr><td>Biểu đồ</td><td>Đường vàng là kịch bản giữa; vùng mờ là nơi 80% kịch bản rơi vào; đường xanh nét đứt là đích.</td></tr>
+      <tr><td>Mốc 25–100%</td><td>Tuổi đạt từng phần tư chặng đường và thu nhập thụ động tương ứng mỗi tháng.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">3</span>Việc cần làm mỗi tháng</h2>
+    <p>Khoảng 5 phút, nên làm ngay sau ngày nhận lương.</p>
+  </div>
+  <ol class="steps">
+    <li><div><b>Mở tab Tổng quan để nắm tình hình.</b> Chỉ đọc để biết, không phải để đổi kế hoạch.
+      <ul>
+        <li><b>Nhiệt kế thị trường:</b> 0 là sợ hãi, 100 là tham lam. Bấm "Cách tính" để xem 8 chỉ báo tạo nên con số.</li>
+        <li><b>Tháng này, số liệu nói gì:</b> vài câu tóm tắt rút ra từ số liệu.</li>
+        <li><b>1 triệu đồng mua được gì:</b> "rẻ hơn x%" nghĩa là tháng này cùng số tiền mua được nhiều đơn vị hơn mức trung bình 12 tháng.</li>
+      </ul></div></li>
+    <li><div><b>Vào tab Kế hoạch, mục "Tháng này nạp vào đâu".</b> Mở app chứng khoán, xem mỗi nhóm tài sản đang trị giá bao nhiêu, rồi nhập vào cột <b>Đang có</b>. Trang tự chia khoản góp tháng này: nhóm nào đang thấp hơn tỷ lệ mục tiêu thì được nạp nhiều hơn, không cần bán gì.</div></li>
+    <li><div><b>Đặt lệnh mua ở công ty chứng khoán</b> theo đúng số tiền trang gợi ý. Lãi Kép không mua hộ và không kết nối với tài khoản của bạn.</div></li>
+    <li><div><b>Bấm "Ghi nhận đã đầu tư tháng …".</b> Ô của tháng trong <b>Nhật ký kiên trì</b> sáng lên, và số tiền vừa góp được cộng vào cột "Đang có". Lỡ bấm nhầm thì bấm lại để bỏ ghi nhận.</div></li>
+  </ol>
+  <div class="tip"><b>Thị trường giảm thì sao?</b> Cứ góp đúng số tiền đã định. Tháng giá thấp là tháng cùng số tiền mua được nhiều nhất, và việc ở lại thị trường đủ lâu quan trọng hơn chọn đúng thời điểm.</div>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">4</span>Đọc tab Thị trường</h2>
+    <p>Màu số liệu theo quy ước bảng điện sàn HOSE:</p>
+    <div class="colors">
+      <span><i style="background:var(--up)"></i>Tăng</span>
+      <span><i style="background:var(--down)"></i>Giảm</span>
+      <span><i style="background:var(--ref)"></i>Đứng giá tham chiếu</span>
+      <span><i style="background:var(--ceil)"></i>Kịch trần</span>
+      <span><i style="background:var(--floor)"></i>Kịch sàn</span>
+    </div>
+  </div>
+  <table>
+    <tr><th>Cột</th><th>Ý nghĩa</th></tr>
+    <tr><td>1 ngày / 1 năm</td><td>Thay đổi giá trong phiên gần nhất / trong 12 tháng.</td></tr>
+    <tr><td>CAGR 10 năm</td><td>Tăng trưởng kép mỗi năm trong 10 năm, tính cả cổ tức. Dấu ⁵ nghĩa là mã mới đủ dữ liệu 5 năm.</td></tr>
+    <tr><td>Biến động</td><td>Độ dao động của giá mỗi năm. Càng cao càng rủi ro.</td></tr>
+    <tr><td>Sụt sâu nhất</td><td>Lần rơi mạnh nhất từ đỉnh xuống đáy trong lịch sử của mã.</td></tr>
+    <tr><td>Cổ tức</td><td>Cổ tức tiền mặt trả trong 12 tháng chia cho giá hiện tại.</td></tr>
+    <tr><td>Xu hướng</td><td><b>Tăng</b> khi giá nằm trên đường trung bình 10 tháng và 200 phiên; <b>Giảm</b> khi nằm dưới cả hai; còn lại là <b>Đi ngang</b>.</td></tr>
+  </table>
+  <p>Bấm vào tiêu đề cột để sắp xếp. Chạm vào một mã để mở bảng chi tiết: biểu đồ 1 năm, 5 năm, 10 năm hoặc toàn bộ lịch sử; chỉ số <b>RSI</b> (trên 70 là đã tăng nóng, dưới 30 là đã giảm mạnh); khoảng cách tới đỉnh lịch sử; và kết quả nếu đã góp 5 triệu mỗi tháng vào mã đó trong 10 năm qua.</p>
+  <p>Cuối trang có biểu đồ <b>lợi suất trái phiếu chính phủ Mỹ</b> (khi lợi suất ngắn hạn cao hơn dài hạn, thị trường thường lo ngại suy thoái) và <b>tỷ giá USD/VND</b>. Mọi tài sản bằng USD đều được quy đổi theo tỷ giá từng tháng, nên lợi nhuận hiển thị là lợi nhuận bằng tiền đồng.</p>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">5</span>Mô phỏng đầu tư định kỳ</h2>
+    <p>Ở tab Mô phỏng DCA, chọn một mã hoặc một danh mục, số tiền mỗi tháng, năm bắt đầu, mức tăng góp mỗi năm và lãi suất tiết kiệm để so sánh.</p>
+    <table>
+      <tr><th>Phần</th><th>Cách đọc</th></tr>
+      <tr><td>4 ô số liệu</td><td>Giá trị hôm nay, tổng tiền đã góp, lợi nhuận mỗi năm theo dòng tiền thực góp, và kết quả nếu gửi tiết kiệm.</td></tr>
+      <tr><td>Biểu đồ</td><td>Đường vàng là giá trị tài khoản, đường trắng là tiền đã góp, đường xanh nét đứt là gửi tiết kiệm.</td></tr>
+      <tr><td>Dòng chú thích</td><td>Có bao nhiêu tháng tài khoản thấp hơn số tiền đã góp và lúc tệ nhất lỗ bao nhiêu. Đây là phần giúp chuẩn bị tâm lý.</td></tr>
+    </table>
+  </div>
+  <p>Kết quả chưa trừ phí giao dịch, thuế và phí quản lý quỹ.</p>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">6</span>Dùng chung giữa Mac và điện thoại</h2>
+    <p>Kế hoạch, tài sản đang có và nhật ký được lưu ngay trong trình duyệt của từng máy, không gửi lên mạng. Để chuyển sang máy khác:</p>
+  </div>
+  <ol class="steps">
+    <li><div>Trên máy đã nhập dữ liệu: vào tab Kế hoạch, kéo xuống mục <b>Chuyển kế hoạch sang máy khác</b>, bấm <b>Sao chép mã</b>. Mã bắt đầu bằng <code>LK1.</code></div></li>
+    <li><div>Gửi mã sang máy kia, ví dụ qua Ghi chú hoặc tự nhắn Zalo cho chính mình.</div></li>
+    <li><div>Trên máy kia: dán mã vào ô <b>Dán mã từ máy kia</b>, bấm <b>Dùng mã này</b>, rồi <b>Xác nhận thay thế</b>.</div></li>
+  </ol>
+  <div class="tip warn"><b>Sao lưu định kỳ:</b> nếu xoá dữ liệu trình duyệt hoặc đổi máy, kế hoạch trên máy đó sẽ mất. Mỗi tháng sau khi ghi nhận, hãy sao chép mã kế hoạch và lưu vào Ghi chú. Khi cần, dán lại mã là khôi phục được.</div>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">7</span>Khi có vấn đề</h2>
+    <table>
+      <tr><th>Bạn thấy</th><th>Nên làm</th></tr>
+      <tr><td>Chấm đầu trang màu vàng,<br>báo "Số liệu đã cũ"</td><td>Nếu đang có mạng: vào kho trên GitHub, tab <b>Actions</b>, chọn "Cập nhật dữ liệu và đăng trang", bấm <b>Run workflow</b>. Nếu đang mất mạng: trang hiển thị bản đã lưu, có mạng lại sẽ tự cập nhật.</td></tr>
+      <tr><td>"Chưa tải được số liệu"</td><td>Kiểm tra kết nối mạng rồi tải lại trang.</td></tr>
+      <tr><td>Một mã ghi "dữ liệu cũ"</td><td>Lần cập nhật gần nhất không lấy được mã đó nên đang dùng số liệu trước. Thường tự hết vào lần cập nhật sau.</td></tr>
+      <tr><td>"Trình duyệt đang chặn<br>lưu dữ liệu"</td><td>Tắt chế độ duyệt web riêng tư, hoặc mở từ biểu tượng trên màn hình chính.</td></tr>
+      <tr><td>Kế hoạch trống trơn</td><td>Dữ liệu trình duyệt đã bị xoá. Dán lại mã kế hoạch đã sao lưu.</td></tr>
+    </table>
+  </div>
+  <p>GitHub gửi email cho bạn nếu một lần cập nhật tự động thất bại hẳn.</p>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">8</span>Lưu ý quan trọng</h2>
+    <ul>
+      <li><b>Mua ở đâu:</b> E1VFVN30, FUEVFVND và cổ phiếu Việt Nam mua qua công ty chứng khoán trong nước. Các ETF Mỹ (VT, VOO, BND, GLD, SCHD, VNQ) cần tài khoản ở công ty môi giới nước ngoài, và việc chuyển tiền đầu tư ra nước ngoài có quy định riêng. Hãy tìm hiểu kỹ trước; nếu chưa mua được, các nhóm này chỉ để tham khảo.</li>
+      <li><b>Nguồn số liệu:</b> Yahoo Finance. Nguồn này không có lịch sử VN-Index và thiếu giá ETF VN30 từ cuối 2022 đến hết 2024; các tháng thiếu được ước tính theo diễn biến các cổ phiếu lớn và có ghi chú ở nơi sử dụng.</li>
+      <li><b>Thứ tự ưu tiên:</b> quỹ dự phòng 6 tháng chi tiêu trước, trả hết nợ lãi cao, rồi mới đầu tư đều đặn.</li>
+      <li>Mọi con số dựa trên dữ liệu quá khứ và giả định bạn nhập. Lãi Kép là công cụ tham khảo và giáo dục tài chính, không phải lời khuyên đầu tư cá nhân. Đầu tư luôn có rủi ro mất vốn.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="grp">
+    <h2><span class="n">9</span>Giải thích thuật ngữ</h2>
+    <div class="gloss">
+      <div><b>DCA</b><span>Đầu tư định kỳ: mỗi tháng bỏ vào một số tiền cố định, bất kể giá lên hay xuống.</span></div>
+      <div><b>ETF</b><span>Quỹ mua cả một rổ cổ phiếu hoặc trái phiếu, giao dịch như một cổ phiếu trên sàn.</span></div>
+      <div><b>CAGR</b><span>Tăng trưởng kép mỗi năm: nếu tăng đều thì mỗi năm tăng bao nhiêu % để ra kết quả cuối.</span></div>
+      <div><b>Lãi kép</b><span>Lãi sinh ra lại tiếp tục sinh lãi. Thời gian càng dài, phần lãi trên lãi càng lớn.</span></div>
+      <div><b>Trái phiếu</b><span>Cho chính phủ hoặc doanh nghiệp vay để nhận lãi định kỳ. Thường dao động ít hơn cổ phiếu.</span></div>
+      <div><b>Lợi suất</b><span>Mức lãi mỗi năm mà một trái phiếu mua hôm nay mang lại.</span></div>
+      <div><b>REIT</b><span>Quỹ sở hữu bất động sản cho thuê, chia phần lớn tiền thuê thành cổ tức.</span></div>
+      <div><b>Tái cân bằng</b><span>Đưa tỷ lệ các nhóm tài sản về lại mục tiêu, ở đây bằng cách nạp tiền mới vào nhóm đang thiếu.</span></div>
+      <div><b>Tỷ lệ rút 4%</b><span>Quy tắc kinh nghiệm: mỗi năm rút 4% tài sản thì danh mục có khả năng cao không cạn trong 30 năm.</span></div>
+      <div><b>Tự do tài chính</b><span>Thu nhập thụ động từ tài sản đủ trang trải chi tiêu, đi làm trở thành lựa chọn.</span></div>
+      <div><b>RSI</b><span>Chỉ số sức mạnh giá từ 0 đến 100. Trên 70 là tăng nóng, dưới 30 là giảm mạnh.</span></div>
+      <div><b>Sụt giảm (drawdown)</b><span>Mức giảm từ đỉnh cao nhất xuống đáy trước khi hồi phục.</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
